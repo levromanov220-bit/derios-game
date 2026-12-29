@@ -1,0 +1,748 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Европа с границами</title>
+<meta name="claude:search" content="Европа с границами — пошаговая стратегия о захвате территорий Европы. Игрок выбирает страну, строит армию, танки, авиацию, флот и заводы, заключает пакты и воюет. Карта Европы с настоящими границами стран.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Color+Emoji&display=swap">
+<style>
+#opts{justify-content:flex-start!important;overflow:auto}
+#ohead{display:flex;align-items:center;gap:14px}
+#opts #oarrow{width:46px;height:46px;padding:0;border-radius:50%;font-size:24px}
+#mhead{display:flex;align-items:center;gap:14px;max-width:860px;margin:0 auto 14px}
+#mhead h2{margin:0!important}
+#marrow{flex:none;width:46px;height:46px;padding:0;border-radius:50%;font-size:24px}
+#ring{display:flex;gap:8px;justify-content:center;width:min(520px,100%);flex:none;margin:6px 0 18px;border-bottom:2px solid #c9a54e;padding-bottom:12px}
+#opts #ring button{flex:1;width:auto;min-width:0;padding:10px 4px;font-size:13px}
+#opts #ring button.on{background:#7dffb0}
+.tab{display:flex;flex-direction:column;gap:10px;align-items:center;width:min(300px,100%)}.tab[hidden]{display:none}
+.tab label{display:flex;flex-direction:column;width:100%;text-align:left}
+body.phone button{padding:14px 16px;font-size:16px}body.phone .zoom button{width:52px;height:52px}
+header{display:none!important}
+#main,#opts,#bye{position:fixed;inset:0;z-index:6;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:radial-gradient(circle,#2b5677,#0d1b2a);text-align:center;padding:16px}
+#main[hidden],#opts[hidden],#bye[hidden],#log[hidden]{display:none}
+#main h2,#opts h2,#bye h2{font:700 30px Georgia,serif;color:#e6c56e;margin:0}
+#main button,#opts button,#bye button{width:min(300px,100%);padding:14px;font-size:17px}
+#cmd{position:absolute;left:10px;bottom:10px;display:flex;gap:6px;align-items:center;background:#152536;padding:6px 8px;border-radius:6px}
+#cmd[hidden]{display:none}
+#map .town{fill:#fff;stroke:#000;stroke-width:1;vector-effect:non-scaling-stroke;pointer-events:none}
+#map text.city{font-family:system-ui,sans-serif;font-weight:600}
+#map path.reg{fill:none;stroke:#fff;stroke-width:.5;opacity:.22;pointer-events:none}
+.fx{pointer-events:none;font-family:'Noto Color Emoji',sans-serif}
+#pop{position:absolute;left:10px;top:10px;width:min(270px,calc(100% - 70px));max-height:calc(100% - 20px);overflow:auto;box-sizing:border-box;background:#152536;border:2px solid #c9a54e;border-radius:8px;padding:12px;display:flex;flex-direction:column;gap:6px}
+#pop[hidden]{display:none}
+#pop,#pop button{font-family:system-ui,'Noto Color Emoji',sans-serif}
+#pop button{text-align:left}
+#menu{position:fixed;inset:0;z-index:5;overflow:auto;background:#0d1b2a;padding:calc(20px + env(safe-area-inset-top,0px)) 16px 24px}
+#menu[hidden]{display:none}
+#menu h2{margin:0 auto 14px;max-width:860px;font:700 26px Georgia,serif;color:#e6c56e}
+#list{max-width:860px;margin:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px}
+#list button{display:flex;align-items:center;gap:10px;text-align:left;background:#1c324a;color:#fff;padding:10px}
+#list button:hover:enabled{background:#2c4d70}
+#list i{font:28px 'Noto Color Emoji',sans-serif}
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);height:100%}
+body{margin:0;height:100%;display:flex;flex-direction:column;background:#0d1b2a;color:#eef1f4;font:14px system-ui,sans-serif;user-select:none}
+header,footer{padding:8px 12px;background:#152536;border-color:#c9a54e;border-style:solid;border-width:0}
+header{border-bottom-width:2px}footer{border-top-width:2px}
+h1{margin:0 0 3px;font:700 20px Georgia,serif;color:#e6c56e}
+#stage{flex:1;min-height:240px;position:relative;overflow:hidden}
+#map{position:absolute;inset:0;width:100%;height:100%;cursor:grab;touch-action:none;background:radial-gradient(circle,#2b5677,#13293f)}
+#map.drag{cursor:grabbing}
+#map path{stroke:#f4ead0;stroke-width:1;stroke-linejoin:round;vector-effect:non-scaling-stroke;shape-rendering:geometricPrecision}
+#map path[data-k]:hover{filter:brightness(1.25)}
+#map text{font-family:Georgia,'Noto Color Emoji',serif;font-weight:700;fill:#fff;stroke:#000;stroke-width:3px;vector-effect:non-scaling-stroke;paint-order:stroke;text-anchor:middle;pointer-events:none}
+.zoom{position:absolute;right:10px;bottom:10px;display:flex;flex-direction:column;gap:6px}
+.zoom button{width:38px;height:38px;font-size:20px}
+.a{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+button{padding:8px 12px;border:0;border-radius:4px;background:#e6c56e;color:#14202c;font:600 14px system-ui,sans-serif;cursor:pointer}
+button:hover:enabled{background:#ffe09a}button:disabled{opacity:.35;cursor:default}
+#log{position:absolute;right:10px;top:10px;width:min(230px,42%);max-height:calc(100% - 120px);overflow:auto;display:flex;flex-direction:column;gap:5px;font-size:12px}
+#log div{background:#152536e6;border-left:3px solid #e6c56e;padding:5px 8px;border-radius:4px}
+#splash{position:fixed;inset:0;z-index:9;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:#fff;color:#14202c;animation:splashout 4.6s forwards}
+#splash span{position:relative;animation:logoin 1.4s both}
+#splash svg{position:absolute;left:calc(100% + 12px);top:50%;width:46px;height:46px;transform:translateY(-50%)}
+#splash b{font:600 40px system-ui,sans-serif}
+@keyframes logoin{from{opacity:0;transform:scale(.7)}to{opacity:1;transform:none}}
+@keyframes splashout{0%,78%{opacity:1;visibility:visible}100%{opacity:0;visibility:hidden}}
+#tut{position:absolute;left:50%;bottom:56px;transform:translateX(-50%);width:min(360px,calc(100% - 80px));box-sizing:border-box;background:#152536;border:2px solid #7dffb0;border-radius:8px;padding:10px 12px}
+#tut[hidden]{display:none}
+#main{overflow:hidden}
+#main>:not(.deco){position:relative;z-index:1}
+.deco{position:absolute;pointer-events:none}
+#mbg{inset:-8%;width:116%;height:116%;opacity:.5;animation:drift 40s ease-in-out infinite alternate}
+#mbg path{stroke:#f4ead0;stroke-width:1.2}
+#mshade{inset:0;background:radial-gradient(ellipse at center,#0d1b2ae6 18%,#0d1b2a40 70%,#0d1b2acc)}
+#main h2{font-size:clamp(30px,4.2vw,68px);text-shadow:0 4px 18px #000;letter-spacing:1px}
+#main .sub{color:#eef1f4;font-size:clamp(13px,1.3vw,20px);margin-top:-8px}
+#main button{width:min(clamp(300px,24vw,440px),90vw);font-size:clamp(17px,1.4vw,22px);border:2px solid #fff3;box-shadow:0 6px 16px #0008;transition:transform .15s}
+#main button:hover{transform:scale(1.06)}
+.fly{font-size:clamp(28px,3vw,52px);left:-80px;animation:fly 16s linear infinite}
+.roll{width:clamp(60px,6vw,110px);bottom:3%;left:-130px;animation:fly 24s linear infinite}
+@keyframes fly{to{transform:translateX(calc(100vw + 200px))}}
+@keyframes drift{from{transform:translate(-3%,-2%) scale(1)}to{transform:translate(3%,2%) scale(1.12)}}
+@media(prefers-reduced-motion:reduce){.deco{animation:none!important}}
+#rot{display:none;position:fixed;inset:0;z-index:20;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:#0d1b2a;text-align:center;padding:24px;font-size:20px}
+#rot b{font-size:64px}
+@media (orientation:portrait){body.land #rot{display:flex}}
+#pick{position:fixed;inset:0;z-index:8;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:#0d1b2a;padding:16px;text-align:center}
+#pick[hidden]{display:none}
+#pick button{width:min(340px,90vw);padding:18px;font-size:18px}
+@media (max-height:520px){
+#main,#opts{justify-content:safe center;overflow:auto!important;gap:6px;padding:8px}
+#main h2{font-size:24px}#main .sub{display:none}
+#main button{padding:8px;font-size:15px}
+#ring{margin:2px 0 8px}
+footer{padding:2px 8px}#info{font-size:11px}footer .a{margin:2px 0}footer button{padding:5px 10px}
+#pop{font-size:12px}#pop button{padding:5px 8px}
+.zoom button{width:32px!important;height:32px!important;font-size:16px;padding:0}}
+body.phone #main{flex-direction:row;flex-wrap:wrap;align-content:center;justify-content:center;gap:8px}
+body.phone #main h2{width:100%;font-size:20px;margin:0 0 2px}
+body.phone #main .sub{display:none}
+body.phone #main button{width:170px;max-width:44vw;padding:8px 6px;font-size:13px}
+#shop{position:fixed;inset:0;z-index:4;overflow:auto;background:#0d1b2af7;padding:12px 16px calc(20px + env(safe-area-inset-bottom,0px))}
+#shop[hidden]{display:none}
+.shead,.stabs,.sgrid{max-width:980px;margin:0 auto 10px}
+.shead{display:flex;align-items:center;gap:14px}.shead h2{margin:0;flex:1;font:700 24px Georgia,serif;color:#e6c56e}.shead b{font-size:20px}
+.stabs{display:flex;gap:6px;flex-wrap:wrap}.stabs button{flex:1}#shop .stabs .on{background:#7dffb0}
+.sgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}
+.scard{display:flex;flex-direction:column;align-items:center;gap:5px;background:#152536;border:2px solid #c9a54e;border-radius:10px;padding:12px;text-align:center}
+.scard svg{width:84px;height:50px;fill:#e6c56e;fill-rule:evenodd}.scard button{margin-top:auto;width:100%}
+body.phone .sgrid{grid-template-columns:repeat(auto-fill,minmax(125px,1fr));gap:6px}
+body.phone .scard{padding:6px;font-size:12px}body.phone .scard svg{width:54px;height:32px}body.phone #shop button{padding:6px;font-size:12px}body.phone .shead h2{font-size:18px}
+#tut{z-index:5}
+body:has(#menu:not([hidden])) #tut{display:none}
+#bplay[data-hint]{box-shadow:0 0 0 4px #7dffb0;animation:pulse 1.2s ease-in-out infinite alternate}
+#bplay[data-hint]::after{content:attr(data-hint);position:absolute;left:calc(100% + 14px);top:50%;transform:translateY(-50%);white-space:nowrap;background:#7dffb0;color:#14202c;padding:8px 12px;border-radius:8px;font-size:14px}
+@keyframes pulse{to{box-shadow:0 0 0 9px #7dffb055}}
+@media(max-width:760px){#bplay[data-hint]::after{left:50%;top:auto;bottom:calc(100% + 8px);transform:translateX(-50%);font-size:12px}}
+#alarm{position:absolute;left:50%;top:8px;transform:translateX(-50%);z-index:3;display:flex;flex-direction:column;gap:6px;align-items:center;width:max-content;max-width:min(360px,80%);text-align:center;background:#9b1c1c;border:2px solid #ffd2d2;border-radius:8px;padding:8px 12px;font-size:15px}
+#alarm[hidden]{display:none}
+body.phone footer{position:fixed;left:calc(6px + env(safe-area-inset-left,0px));top:6px;z-index:2;background:none;border:0;padding:0}
+body.phone footer #info,body.phone footer .bshop{display:none}
+body.phone footer .a{margin:0}
+body.phone footer button{padding:8px 10px;font-size:12px;box-shadow:0 2px 8px #000a}
+body.phone #pop{top:48px;max-height:calc(100% - 56px)}
+</style>
+</head>
+<body>
+<div id="rot"><b>↻</b><div>Поверните телефон горизонтально</div><button id="brot">⛶ Включить горизонтальный режим</button></div>
+<div id="pick"><h2 style="margin:0 0 8px;font:700 28px Georgia,serif;color:#e6c56e">Выберите устройство</h2><button id="pphone">Играю с телефона</button><button id="ppc">Играю с компьютера или планшета</button></div>
+<div id="shop" hidden></div>
+<div id="splash" onclick="this.remove()"><span><b>derios</b><svg viewBox="0 0 100 100" aria-label="DS"><circle cx="50" cy="50" r="45" fill="none" stroke="#14202c" stroke-width="7"/><text x="50" y="65" text-anchor="middle" font-family="system-ui,sans-serif" font-size="42" font-weight="700" fill="#14202c">DS</text></svg></span></div>
+<div id="main"><svg id="mbg" class="deco" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg><div id="mshade" class="deco"></div>
+<div class="deco fly" style="top:12%"><svg viewBox="0 0 100 60" width="1.4em" height=".84em" fill="#e6c56e"><path d="M96 30L70 24 48 4h-9l11 22H26L14 14H7l7 16-7 16h7l12-12h24L39 56h9l22-20Z"/></svg></div><div class="deco fly" style="top:78%;animation-delay:7s"><svg viewBox="0 0 100 60" width="1.4em" height=".84em" fill="#e6c56e"><path d="M96 30L70 24 48 4h-9l11 22H26L14 14H7l7 16-7 16h7l12-12h24L39 56h9l22-20Z"/></svg></div>
+<svg class="deco roll" viewBox="0 0 60 30" aria-hidden="true"><path d="M4 20H52L46 28H10ZM16 10H36L40 20H12Z" fill="#e6c56e"/><rect x="34" y="12" width="24" height="3" fill="#e6c56e"/></svg>
+<svg class="deco roll" style="animation-delay:5s" viewBox="0 0 60 30" aria-hidden="true"><path d="M4 20H52L46 28H10ZM16 10H36L40 20H12Z" fill="#c9584a"/><rect x="34" y="12" width="24" height="3" fill="#c9584a"/></svg>
+<h2>Европа с границами</h2><div class="sub">Стратегия от derios · захватывай города, строй армию и флот</div><button id="btut">Обучение</button><button id="bplay">Зайти в игру</button><button id="bopts">Настройки</button><button id="bfull">⛶ На весь экран</button><button id="bexit">Выйти из игры</button></div>
+<div id="opts" hidden><div id="ohead"><button id="oarrow" aria-label="Назад">←</button><h2>Настройки</h2></div>
+<div id="ring"><button data-tab="snd">Звук</button><button data-tab="game">Игра</button><button data-tab="keys">Клавиши</button><button data-tab="dev">Устройство</button></div>
+<div class="tab" id="t-snd"><label>Музыка<input type="range" id="v-music" min="0" max="100"></label><label>Звуки войск и боя<input type="range" id="v-war" min="0" max="100"></label><label>Кнопки<input type="range" id="v-ui" min="0" max="100"></label><div id="tname">1/15. Боевой марш</div><button id="bnext">⏭ Следующая мелодия</button><div data-raw>Язык / Language</div><div data-raw class="a"><button id="l-ru">Русский</button><button id="l-en">English</button></div></div>
+<div class="tab" id="t-keys" hidden></div>
+<div class="tab" id="t-dev" hidden><button id="d-pc">Компьютер</button><button id="d-phone">Телефон</button></div>
+<div class="tab" id="t-game" hidden><button id="ospeed">Скорость боя: обычная</button><button id="olevel">Противники: обычные</button><button id="onews">Новости: включены</button></div>
+<button id="oback">Назад</button></div>
+<div id="bye" hidden><h2>Вы вышли из игры</h2><p>Теперь эту вкладку или карточку можно закрыть.</p><button id="breturn">Вернуться в меню</button></div>
+<div id="menu"><div id="mhead"><button id="marrow" aria-label="Назад">←</button><h2>За какую страну играть?</h2></div><div id="list">Загружаю список стран…</div><p style="font-size:10px;opacity:.5;text-align:center">Карта: Highcharts Map Collection, Natural Earth</p></div>
+<header><h1>Европа с границами</h1><div id="top"></div></header>
+<div id="stage"><svg id="map" aria-label="Карта Европы"></svg>
+<div id="pop" hidden></div>
+<div id="log" aria-live="polite"></div>
+<div id="cmd" hidden><span>Стрелка для:</span><button data-p="all">Все</button><button data-p="inf">Пехота</button><button data-p="tank">Танки</button></div>
+<div id="tut" hidden><div id="tuttext"></div><div class="a"><button id="tutback">Назад</button><button id="tutnext">Далее</button><button id="tutclose">Закрыть</button></div></div>
+<div id="alarm" role="alert" hidden><b id="atext"></b><button id="ahelp"></button></div>
+<div class="zoom"><button id="zi" aria-label="Приблизить">+</button><button id="zfull" aria-label="На весь экран">⛶</button><button id="zo" aria-label="Отдалить">−</button></div></div>
+<footer><div id="info">Тяните карту левой кнопкой мыши, колёсико меняет масштаб.</div><div class="a" id="act"></div></footer>
+<script>
+// код, название, заводы, цвет
+const D=`ru,Россия,14,#f5d300;de,Германия,11,#111111;fr,Франция,10,#2456c8;gb,Британия,10,#d32f2f;it,Италия,8,#2e9e4f;tr,Турция,8,#8e2430;es,Испания,7,#f28c28;ua,Украина,6,#4fb3ff;pl,Польша,6,#e85d9a;nl,Нидерланды,4,#ff6f00;be,Бельгия,4,#a67c00;se,Швеция,4,#0b6fa4;cz,Чехия,4,#6a3d9a;ch,Швейцария,4,#c2185b;ro,Румыния,4,#c9a227;no,Норвегия,3,#7b1f3a;fi,Финляндия,3,#dfe7ee;pt,Португалия,3,#1b5e20;at,Австрия,3,#e57373;hu,Венгрия,3,#558b2f;rs,Сербия,3,#5c4b99;by,Беларусь,3,#8bc34a;dk,Дания,3,#b71c1c;gr,Греция,3,#29b6f6;ie,Ирландия,2,#43a047;bg,Болгария,2,#9ccc65;hr,Хорватия,2,#3949ab;si,Словения,2,#00897b;sk,Словакия,2,#7986cb;lt,Литва,2,#fbc02d;ba,Босния,2,#8d6e63;is,Исландия,1,#90caf9;ee,Эстония,1,#4dd0e1;lv,Латвия,1,#880e4f;md,Молдова,1,#ffab91;al,Албания,1,#e53935;mk,С.Македония,1,#ff8a65;me,Черногория,1,#ad1457;kv,Косово,1,#5e35b1;lu,Люксембург,1,#80deea;li,Лихтенштейн,1,#303f9f;ad,Андорра,1,#ffd54f;mc,Монако,1,#ef5350;sm,Сан-Марино,1,#81d4fa;va,Ватикан,1,#fff176;mt,Мальта,1,#f8bbd0;cy,Кипр,1,#ffb74d`;
+const INLAND='by cz sk ch at hu rs md mk kv lu li ad sm va';
+const C={},N={},$=i=>document.getElementById(i),R=Math.random;
+let me,sel,turn,moves,pact,log,over,W=100,H=100,V={x:0,y:0,w:1000};
+const COST={inf:['Пехота',10],tank:['Танки',30],air:['Авиация',35],ship:['Флот',30],fac:['Завод',60],fort:['Укрепления',25],uav:['БПЛА',25],sh:['Дрон-камикадзе',20],radar:['Радар',50],npz:['НПЗ (топливо)',60],silo:['Ракетный полигон',100]};
+const META={};D.split(';').forEach(s=>{const[k,n,f,col]=s.split(',');META[k]={k,n,f:+f,col}});
+let other='';
+// Крым на этой игровой карте относится к России
+function moveCrimea(F,pr){
+  const ua=F.find(f=>f.k==='ua'),ru=F.find(f=>f.k==='ru');if(!pr||!ua||!ru)return;
+  const Z=[[46.15,33.55],[46.15,34.2],[45.95,34.75],[45.45,35.1],[45.55,36.75],[45,36.8],[44.2,34],[45.3,32.3],[45.85,33]].map(([a,b])=>pr(a,b));
+  const inZ=([x,y])=>Z.reduce((c,a,i)=>{const b=Z[(i||Z.length)-1];return a[1]>y!==b[1]>y&&x<(b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0]?!c:c},false);
+  ua.polys=ua.polys.filter(poly=>{
+    const ring=poly[0],start=ring.findIndex(q=>!inZ(q));
+    if(start<0){ru.polys.push(poly);return false}
+    const r=ring.slice(start).concat(ring.slice(0,start)),ins=r.map(inZ),i=ins.indexOf(true);
+    if(i<0)return true;
+    const j=ins.lastIndexOf(true),part=r.slice(i-1,j+2);
+    if(part.length>3){ru.polys.push([part]);poly[0]=r.slice(0,i).concat(r.slice(j+1))}
+    return true});
+}
+function load(map){
+  const F=map.features.filter(f=>f.geometry).map(f=>{const p=f.properties||{},g=f.geometry;
+    let k=String(p['hc-key']||p['iso-a2']||'').toLowerCase();if(k==='xk')k='kv';
+    return{k,polys:g.type==='Polygon'?[g.coordinates]:g.type==='MultiPolygon'?g.coordinates:[]}});
+  moveCrimea(F,projector(map));
+  const mid=r=>[r.reduce((a,p)=>a+p[0],0)/r.length,r.reduce((a,p)=>a+p[1],0)/r.length];
+  const main=f=>f.polys.map(p=>p[0]).sort((a,b)=>b.length-a.length)[0];
+  const a=F.find(f=>f.k==='is'),b=F.find(f=>f.k==='gr'),flip=a&&b&&mid(main(a))[1]>mid(main(b))[1]?-1:1;
+  const all=F.flatMap(f=>f.polys.flatMap(p=>p[0]));
+  let x0=1e12,x1=-1e12,y0=1e12,y1=-1e12;
+  for(const[x,y]of all){const v=y*flip;x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,v);y1=Math.max(y1,v)}
+  const sc=1000/(x1-x0);W=1000;H=(y1-y0)*sc;
+  for(const f of F){
+    f.polys=f.polys.map(p=>p.map(r=>r.map(([x,y])=>[(x-x0)*sc,(y*flip-y0)*sc])));
+    const d=f.polys.flatMap(p=>p.map(r=>'M'+r.map(q=>q[0].toFixed(1)+' '+q[1].toFixed(1)).join('L')+'Z')).join('');
+    if(!META[f.k]){other+=`<path d="${d}" fill="#6b7268"/>`;continue}
+    C[f.k]=Object.assign(C[f.k]||{},META[f.k],{d,c:mid(main(f)),poly:main(f),rings:f.polys.map(p=>p[0]),pts:f.polys.flatMap(p=>p[0]),nb:new Set});
+  }
+  const pr=projector(map);
+  for(const g of CITIES.split('|')){const[k,list]=g.split(':');if(!C[k])continue;
+    C[k].cities=!pr?[]:list.split(';').map(x=>{const a=x.split(' '),lon=+a.pop(),lat=+a.pop(),[px,py]=pr(lat,lon);return{n:a.join(' '),p:[(px-x0)*sc,(py*flip-y0)*sc]}})
+      .filter(t=>C[k].pts.some(q=>Math.hypot(q[0]-t.p[0],q[1]-t.p[1])<120))}
+  // соседи: страны с близкими точками границ
+  const grid={};
+  for(const k in C)for(const q of C[k].pts){const i=Math.round(q[0]/3),j=Math.round(q[1]/3);
+    for(let x=-1;x<2;x++)for(let y=-1;y<2;y++)for(const[o,r]of grid[(i+x)+','+(j+y)]||[])if(o!==k&&Math.hypot(q[0]-r[0],q[1]-r[1])<1.2){C[k].nb.add(o);C[o].nb.add(k)}
+    (grid[i+','+j]=grid[i+','+j]||[]).push([k,q])}
+  for(const k in C){C[k].sea=!INLAND.includes(k);C[k].s=C[k].pts.filter((_,i)=>i%Math.ceil(C[k].pts.length/60)===0)}
+  for(const a in C){C[a].near=new Set;for(const b in C)if(a!==b&&C[a].s.some(p=>C[b].s.some(q=>Math.hypot(p[0]-q[0],p[1]-q[1])<200)))C[a].near.add(b)}
+  const r=box(),q=r.height/r.width;V.w=Math.min(W,H/q)*.45;V.x=(W-V.w)/2;V.y=H*.62-V.w*q/2;
+  for(const k in C){const c=C[k];if(!c.sea)continue;
+    const others=Object.values(C).filter(o=>o!==c).flatMap(o=>o.s);let best=-1,p=c.c;
+    for(const q of c.s){const d=Math.min(150,...others.map(o=>Math.hypot(o[0]-q[0],o[1]-q[1]))),v=d-Math.hypot(q[0]-c.c[0],q[1]-c.c[1])*.15;if(v>best){best=v;p=q}}
+    const L=Math.hypot(p[0]-c.c[0],p[1]-c.c[1])||1;c.port=[p[0]+(p[0]-c.c[0])/L*14,p[1]+(p[1]-c.c[1])/L*14]}
+  regions();
+  $('mbg').setAttribute('viewBox',`${W*.1} ${H*.2} ${W*.8} ${H*.7}`);
+  $('mbg').innerHTML=Object.values(C).map(c=>`<path d="${c.d}" fill="${c.col}"/>`).join('');
+  init();
+}
+const flag=k=>String.fromCodePoint(...[...(k==='kv'?'xk':k)].map(c=>127397+c.toUpperCase().charCodeAt()));
+function menu(){
+  $('list').innerHTML='';
+  for(const c of Object.values(C).sort((a,b)=>a.n.localeCompare(b.n,'ru'))){
+    const b=document.createElement('button');
+    b.innerHTML=`<i aria-hidden="true">${flag(c.k)}</i>${c.n}`;
+    b.onclick=()=>{me=c.k;sel=SET.phone?null:c.k;$('menu').hidden=true;const r=box();if(SET.phone)V.w=Math.min(W,H*r.width/r.height)*.9;V.x=c.c[0]-V.w/2;V.y=c.c[1]-V.w*r.height/r.width/2;draw()};
+    $('list').append(b);
+  }
+  $('menu').hidden=false;
+}
+function init(){
+  for(const k in C){const f=C[k].f;C[k].own=k;N[k]={g:60,inf:3+f*2,tank:f/3|0,air:f/4|0,ship:C[k].sea?1+(f/3|0):0,fort:0,fac:0,uav:0,sh:0,radar:0,npz:0,silo:0}}
+  me=sel=null;turn=1;moves=3;pact={};ally={};trade={};asked={};tribute={};note='';log=[];aim=false;shop=false;cut={};grid_=null;aimAt=null;for(const k in C)for(const c of C[k].cities||[]){delete c.own;delete c.hold}Q.length=0;live=[];busy=0;battles=[];for(const k in C)delete C[k].hold;over='';draw();menu();
+}
+const land=k=>Object.values(C).filter(c=>c.own===k);
+const ind=k=>land(k).reduce((a,c)=>a+c.f,0)+N[k].fac;
+const fuel=k=>6+N[k].npz*6+land(k).filter(c=>['нефть','газ'].includes(res(c.k)[1])).length*4;
+const str=k=>{const n=N[k],m=n.tank+n.air;return Math.round(n.inf+(Math.min(m,fuel(k))+Math.max(0,m-fuel(k))/2)*3+n.uav*2+extra(n))};
+function route(a,t){
+  if(C[t].own===a)return targets(t,a).length?'land':null;
+  if(!land(a).some(c=>c.nb.has(t))&&blocked(a,t))return null;
+  const L=land(a);
+  if(L.some(c=>c.nb.has(t)))return'land';
+  if(C[t].sea&&N[a].ship>0&&L.some(c=>c.sea&&c.near.has(t)))return'sea';
+  return null;
+}
+// сетка суши и воды, чтобы корабли плыли только по морю
+const G=4;let grid_=null;
+function seaGrid(){
+  const w=Math.ceil(W/G),h=Math.ceil(H/G),m=new Array(w*h).fill('');
+  for(const k in C)for(const r of C[k].rings)for(let j=0;j<h;j++){const y=(j+.5)*G,xs=[];
+    r.forEach((a,i)=>{const b=r[(i||r.length)-1];if(a[1]>y!==b[1]>y)xs.push(a[0]+(b[0]-a[0])*(y-a[1])/(b[1]-a[1]))});
+    xs.sort((a,b)=>a-b);for(let n=0;n+1<xs.length;n+=2)for(let i=Math.max(0,Math.ceil(xs[n]/G-.5));i<w&&(i+.5)*G<xs[n+1];i++)m[j*w+i]=k}
+  return{w,h,m}}
+// кратчайший путь по воде от любого берега нападающего до берега цели
+function seaPath(a,t){
+  const{w,h,m}=grid_||(grid_=seaGrid()),prev=new Int32Array(w*h).fill(-2),q=[];
+  const around=c=>{const x=c%w,y=c/w|0,o=[];for(let u=-1;u<2;u++)for(let v=-1;v<2;v++)if((u||v)&&x+u>=0&&x+u<w&&y+v>=0&&y+v<h)o.push((y+v)*w+x+u);return o};
+  for(let c=0;c<w*h;c++)if(!m[c]&&around(c).some(n=>m[n]&&C[m[n]].own===a)){prev[c]=-1;q.push(c)}
+  for(let i=0;i<q.length;i++){const c=q[i];
+    if(around(c).some(n=>m[n]===t)){const path=[];for(let x=c;x>=0;x=prev[x])path.unshift([(x%w+.5)*G,((x/w|0)+.5)*G]);
+      if(path.length<2)path.push([path[0][0]+1,path[0][1]+1]);
+      return path.filter((_,n)=>n%3===0||n===path.length-1)}
+    for(const n of around(c))if(!m[n]&&prev[n]===-2){prev[n]=c;q.push(n)}}
+  return null}
+// где идёт бой: на суше у общей границы, на море между берегами
+function front(src,dst,sea){
+  if(sea)return[src.port||src.c,dst.port||dst.c];
+  const g=dst.pts.filter(q=>src.pts.some(r=>Math.hypot(q[0]-r[0],q[1]-r[1])<1.2));
+  if(!g.length)return[src.c,dst.c];
+  const av=[0,1].map(i=>g.reduce((a,q)=>a+q[i],0)/g.length),M=g.reduce((a,q)=>Math.hypot(q[0]-av[0],q[1]-av[1])<Math.hypot(a[0]-av[0],a[1]-av[1])?q:a);
+  const dx=dst.c[0]-src.c[0],dy=dst.c[1]-src.c[1],L=Math.hypot(dx,dy)||1,u=V.w/box().width;
+  return[[M[0]-dx/L*60*u,M[1]-dy/L*60*u],[M[0]+dx/L*20*u,M[1]+dy/L*20*u]];
+}
+const LINES={'fr-de':'Линия Мажино','fi-ru':'Линия Маннергейма'};
+const RIVERS=['de-fr','de-pl','ro-bg','ru-ua'],HILLS='ch at no al me ba ad li si sk';
+const GATES=[['tr','Босфор','ua ro bg'],['dk','Датские проливы','pl lt lv ee fi'],['es','Гибралтар','it gr hr al me si mt cy mc']];
+const has=(list,a,b)=>list.includes(a+'-'+b)||list.includes(b+'-'+a);
+const winter=()=>(turn-1)%8>=5;
+let cut={};
+// снабжение: есть ли путь по своим землям от столицы до страны
+function supplied(k){const o=C[k].own,seen=new Set([o]),q=C[o].own===o?[o]:[];
+  while(q.length)for(const n of C[q.pop()].nb)if(C[n].own===o&&!seen.has(n)){seen.add(n);q.push(n)}
+  return C[o].own===o&&seen.has(k)}
+function blocked(a,t){for(const[g,name,sea]of GATES){const o=C[g]&&C[g].own;
+  if(o&&o===C[t].own&&o!==a&&land(a).some(c=>sea.includes(c.k))!==sea.includes(t))return name}}
+function mods(a,t,way,src){
+  let atk=1,def=1;const why=[];
+  if(src&&way==='land'){
+    if(!supplied(src.k)){atk*=.6;why.push('нет снабжения')}
+    if(has(Object.keys(LINES),src.k,t)){def*=1.6;why.push('укреплённая линия')}
+    if(has(RIVERS,src.k,t)){def*=1.2;why.push('река')}}
+  if(HILLS.includes(t)){def*=1.35;why.push('горы')}
+  if(winter()){atk*=.75;why.push('зима')}
+  if(cut[C[t].own]>turn){def*=.75;why.push('пути врага перерезаны')}
+  return{atk,def,why}}
+function marks(){
+  const u=V.w/box().width,hub=c=>c.cities&&c.cities[0]?c.cities[0].p:c.c;let h='';
+  for(const k in C)for(const o of C[k].nb){const a=C[k],b=C[o];
+    if(k<o&&a.own===b.own&&a.f>1&&b.f>1)h+=`<path d="M${hub(a)}L${hub(b)}" style="fill:none;stroke:#222;stroke-width:3;stroke-dasharray:7 4;pointer-events:none"/>`}
+  for(const key in LINES){const[x,y]=key.split('-');if(C[x]&&C[y])for(const q of C[x].pts.filter(q=>C[y].pts.some(r=>Math.hypot(q[0]-r[0],q[1]-r[1])<1.2)))h+=`<rect x="${q[0]-2*u}" y="${q[1]-2*u}" width="${4*u}" height="${4*u}" fill="#555" style="pointer-events:none"/>`}
+  for(const k in C){const c=C[k],n=N[k],[x,y]=hub(c);
+    const list=[[c.f>1,'truck'],[HILLS.includes(k),'rock'],[n.radar,'radar'],[n.npz,'oil'],[n.silo,'rocket'],[GATES.some(g=>g[0]===k),'wall']].filter(a=>a[0]).map(a=>[a[1],'#ffffff']);
+    if(V.w<600)h+=row_(list,x,y-13*u,u)+`<text x="${x}" y="${y-5*u}" style="font-size:${10*u}px">★${c.f}</text>`}
+  return h}
+let aimAt=null;
+// захват по городам
+const holder=(k,c)=>c.own||C[k].own;
+const targets=(k,a)=>(C[k].cities||[]).filter(c=>holder(k,c)!==a);
+function fight(a,t){
+  const way=route(a,t);if(!way)return;
+  const src=land(a).find(c=>c.nb.has(t))||land(a).find(c=>c.near.has(t))||C[t];
+  const near=aimAt||src.c,dist=c=>Math.hypot(c.p[0]-near[0],c.p[1]-near[1]);aimAt=null;
+  const city=targets(t,a).sort((x,y)=>dist(x)-dist(y))[0];
+  const d=city?holder(t,city):C[t].own,A=N[a],E=N[d];
+  const p=(way==='sea'?Math.min(str(a),A.ship*8)*Math.min(1,(A.ship+1)/(E.ship+1)):str(a))+A.sh*4+(a===me?help():0),q=(str(d)+(d===me?help():0)+E.fort*5+(E.aa||0)*4+C[t].f)*1.15,m=mods(a,t,way,src),win=R()<(p*m.atk)**3/((p*m.atk)**3+(q*m.def)**3);
+  const cut=(n,r)=>['inf','tank','air','aa',...ALL.filter(x=>x[4]&&!ITEMS['Экономика'].includes(x)&&!ITEMS['Государство'].includes(x)).map(x=>x[0])].forEach(u=>n[u]=Math.round((n[u]||0)*(1-r/(1+(n.hosp||0)*.3))));
+  cut(A,win?Math.min(.5,q/p*.35):.35);cut(E,win?.4:Math.min(.4,p/q*.2));
+  if(way==='sea'&&!win)A.ship=Math.max(0,A.ship-1);
+  let whole=false;
+  const was={o:C[t].own,c:(C[t].cities||[]).map(c=>c.own),ship:E.ship};
+  const undo=win&&d===me?()=>{C[t].own=was.o;(C[t].cities||[]).forEach((c,i)=>{if(was.c[i])c.own=was.c[i];else delete c.own});E.ship=was.ship}:null;
+  const info={t,text:`Нас атакуют! ${C[a].n} → ${C[t].n}${city?', '+city.n:''}`};
+  if(win){
+    if(city){city.hold=city.hold||d;city.own=a}
+    if(!city||!targets(t,a).length){whole=true;C[t].hold=C[t].hold||C[t].own;C[t].own=a;for(const c of C[t].cities||[])delete c.own;E.fort=0;if(C[t].sea)E.ship=Math.floor(E.ship/2)}}
+  const drones=A.sh+A.uav>0;A.sh=0;
+  const msg=`Ход ${turn}: ${C[a].n} → ${C[t].n}${city?', '+city.n:''}: ${win?(whole?'страна захвачена':'город взят'):'атака отбита'}`;
+  if(src){const f=front(src,C[t],way==='sea');
+    if(city&&way==='land'){const x=city.p[0]-src.c[0],y=city.p[1]-src.c[1],L=Math.hypot(x,y)||1,u=V.w/box().width;f[0]=[city.p[0]-x/L*80*u,city.p[1]-y/L*80*u];f[1]=city.p}
+    const way_=way==='sea'?seaPath(a,t):null;if(way_){f[0]=way_[0];f[1]=way_[way_.length-1]}
+    Q.push([...f,C[a].col,t,C[d].col,msg,way==='sea',drones,a===me?'A':d===me?'D':'',way_,undo,info])}
+}
+function buy(k,u){const n=N[k];if(n.g<COST[u][1])return;n.g-=COST[u][1];n[u]=(n[u]||0)+1;if(BY[u])n.ship+=BY[u][5];if(u==='fac'&&(k===me||Math.random()<.08))log.unshift(`Ход ${turn}: ${C[k].n} строит завод`)}
+function end(){
+  for(const k in C){
+    if(!land(k).length)continue;
+    const n=N[k];n.g+=k===me?earn():(ind(k)*5+5+(trade[k]>turn?10:0))*level().inc;
+    if(k===me)continue;
+    const list=['inf','inf','inf','tank','air','uav','art','aa','npz',C[k].sea?'ship':'inf','fac','fort'];
+    for(let i=0;i<level().buys;i++)buy(k,list[R()*list.length|0]);
+    if(turn>3&&R()<aggr){
+      const t=Object.keys(C).filter(t=>route(k,t)&&str(k)>str(C[t].own)*1.3&&!(C[t].own===me&&(pact[k]>turn||ally[k])));
+      if(t.length)fight(k,t[R()*t.length|0]);
+    }
+  }
+  botsAttack();turn++;moves=3;check();draw();
+}
+const vp=k=>Object.values(C).filter(c=>!k||c.own===k).reduce((x,c)=>x+c.f,0);
+function check(){
+  if(!land(me).length)over='Ваша страна пала.';
+  else if(vp(me)>=vp()*.65)over='Вы взяли 65% победных очков. Победа!';
+}
+function btn(text,fn,off){const b=document.createElement('button');b.textContent=text;b.disabled=!!off;b.onclick=fn;$('act').append(b)}
+let ally={},trade={},asked={},tribute={},note='';
+const help=()=>Object.keys(ally).filter(o=>ally[o]&&land(o).length).reduce((x,o)=>x+str(o)*.2,0);
+let REG='',aim=false,from=null;const Q=[];
+// внутренние границы: области вокруг случайных городов (ячейки Вороного)
+// города: код:Название широта долгота; первый в списке — столица
+const CITIES=`ru:Москва 55.75 37.6;Санкт-Петербург 59.95 30.3;Казань 55.8 49.1;Нижний Новгород 56.3 44;Ростов-на-Дону 47.23 39.7;Волгоград 48.7 44.5;Симферополь 44.95 34.1;Севастополь 44.6 33.52;Мурманск 68.97 33.1;Архангельск 64.5 40.5;Воронеж 51.67 39.18;Самара 53.2 50.15;Уфа 54.74 55.97;Смоленск 54.78 32.05;Краснодар 45.04 38.98;Петрозаводск 61.79 34.35;Саратов 51.53 46.03;Ярославль 57.63 39.87|de:Берлин 52.52 13.4;Гамбург 53.55 10;Мюнхен 48.14 11.58;Кёльн 50.94 6.96;Франкфурт 50.11 8.68;Штутгарт 48.78 9.18;Дрезден 51.05 13.74;Ганновер 52.37 9.73;Нюрнберг 49.45 11.08;Бремен 53.08 8.8;Лейпциг 51.34 12.37|fr:Париж 48.86 2.35;Марсель 43.3 5.37;Лион 45.76 4.84;Бордо 44.84 -.58;Нант 47.22 -1.55;Тулуза 43.6 1.44;Страсбург 48.57 7.75;Лилль 50.63 3.06;Ницца 43.7 7.27;Дижон 47.32 5.04;Брест 48.39 -4.49|gb:Лондон 51.5 -.12;Манчестер 53.48 -2.24;Глазго 55.86 -4.25;Бирмингем 52.48 -1.9;Лидс 53.8 -1.55;Эдинбург 55.95 -3.19;Ливерпуль 53.41 -2.98;Бристоль 51.45 -2.59;Белфаст 54.6 -5.93;Абердин 57.15 -2.09|it:Рим 41.9 12.5;Милан 45.46 9.19;Неаполь 40.85 14.27;Палермо 38.12 13.36;Турин 45.07 7.69;Венеция 45.44 12.32;Флоренция 43.77 11.25;Бари 41.12 16.87;Генуя 44.41 8.93|es:Мадрид 40.42 -3.7;Барселона 41.39 2.17;Севилья 37.39 -5.99;Валенсия 39.47 -.38;Сарагоса 41.65 -.89;Малага 36.72 -4.42;Бильбао 43.26 -2.93;Ла-Корунья 43.36 -8.41;Мурсия 37.98 -1.13|ua:Киев 50.45 30.52;Харьков 49.99 36.23;Одесса 46.48 30.72;Львов 49.84 24.03;Днепр 48.46 35.05;Запорожье 47.84 35.14;Винница 49.23 28.47;Полтава 49.59 34.55;Чернигов 51.49 31.29;Херсон 46.64 32.62;Луцк 50.75 25.34|pl:Варшава 52.23 21;Краков 50.06 19.94;Гданьск 54.35 18.65;Вроцлав 51.1 17.03;Лодзь 51.76 19.46;Познань 52.41 16.93;Щецин 53.43 14.55;Люблин 51.25 22.57;Белосток 53.13 23.16|tr:Анкара 39.93 32.86;Стамбул 41.01 28.98;Измир 38.42 27.14;Бурса 40.19 29.06;Анталья 36.9 30.7;Конья 37.87 32.48;Адана 37 35.32;Трабзон 41 39.72;Эрзурум 39.9 41.27|se:Стокгольм 59.33 18.07;Гётеборг 57.71 11.97;Умео 63.83 20.26;Мальмё 55.6 13;Уппсала 59.86 17.64;Лулео 65.58 22.15;Эстерсунд 63.18 14.64|no:Осло 59.91 10.75;Берген 60.39 5.32;Тронхейм 63.43 10.4;Ставангер 58.97 5.73;Будё 67.28 14.4;Тромсё 69.65 18.96|fi:Хельсинки 60.17 24.94;Оулу 65.01 25.47;Тампере 61.5 23.76;Турку 60.45 22.27;Рованиеми 66.5 25.73|ro:Бухарест 44.43 26.1;Клуж 46.77 23.6;Тимишоара 45.75 21.23;Яссы 47.16 27.59;Констанца 44.18 28.65;Брашов 45.65 25.6|by:Минск 53.9 27.57;Гомель 52.44 31;Брест 52.1 23.7;Витебск 55.19 30.2;Гродно 53.68 23.83;Могилёв 53.9 30.33|nl:Амстердам 52.37 4.9;Роттердам 51.92 4.48;Гронинген 53.22 6.57;Эйндховен 51.44 5.48|be:Брюссель 50.85 4.35;Антверпен 51.22 4.4;Льеж 50.63 5.57|cz:Прага 50.08 14.44;Брно 49.2 16.6;Острава 49.82 18.26;Пльзень 49.75 13.38|ch:Берн 46.95 7.45;Цюрих 47.37 8.54;Женева 46.2 6.14|at:Вена 48.21 16.37;Грац 47.07 15.44;Зальцбург 47.8 13.05;Инсбрук 47.27 11.39|hu:Будапешт 47.5 19.04;Дебрецен 47.53 21.63;Сегед 46.25 20.15;Дьёр 47.69 17.63|pt:Лиссабон 38.72 -9.14;Порту 41.15 -8.61;Коимбра 40.2 -8.41;Фару 37.02 -7.93|gr:Афины 37.98 23.73;Салоники 40.64 22.94;Патры 38.25 21.73;Лариса 39.64 22.42|rs:Белград 44.8 20.46;Нови-Сад 45.27 19.83;Ниш 43.32 21.9|dk:Копенгаген 55.68 12.57;Орхус 56.16 10.2|ie:Дублин 53.35 -6.26;Корк 51.9 -8.47;Голуэй 53.27 -9.05|bg:София 42.7 23.32;Пловдив 42.14 24.75;Варна 43.21 27.91|hr:Загреб 45.81 15.98;Сплит 43.51 16.44;Риека 45.33 14.44|si:Любляна 46.05 14.5|sk:Братислава 48.15 17.11;Кошице 48.72 21.26|lt:Вильнюс 54.69 25.28;Каунас 54.9 23.9;Клайпеда 55.7 21.14|lv:Рига 56.95 24.1;Даугавпилс 55.87 26.54|ee:Таллин 59.44 24.75;Тарту 58.38 26.72|ba:Сараево 43.86 18.41;Баня-Лука 44.77 17.19|al:Тирана 41.33 19.82;Влёра 40.47 19.49|mk:Скопье 42 21.43|me:Подгорица 42.44 19.26|md:Кишинёв 47.01 28.86;Бельцы 47.76 27.93|is:Рейкьявик 64.15 -21.94;Акюрейри 65.68 -18.09|kv:Приштина 42.66 21.17|cy:Никосия 35.17 33.36`;
+// перевод широты и долготы в координаты карты (проекция Ламберта из самих данных)
+function projector(map){
+  const T=map['hc-transform']&&map['hc-transform'].default;if(!T||!/lcc/.test(T.crs))return null;
+  const num=n=>+((T.crs.match('\\+'+n+'=([-\\d.]+)')||[])[1]||0),rad=Math.PI/180,e=.08199,A=6378388;
+  const m=f=>Math.cos(f)/Math.sqrt(1-(e*Math.sin(f))**2),t=f=>Math.tan(Math.PI/4-f/2)/((1-e*Math.sin(f))/(1+e*Math.sin(f)))**(e/2);
+  const f1=num('lat_1')*rad,f2=num('lat_2')*rad,n=Math.log(m(f1)/m(f2))/Math.log(t(f1)/t(f2)),F=m(f1)/(n*t(f1)**n),r0=A*F*t(num('lat_0')*rad)**n;
+  return(lat,lon)=>{const r=A*F*t(lat*rad)**n,a=n*(lon-num('lon_0'))*rad,k=T.scale*T.jsonres;
+    return[(r*Math.sin(a)-T.xoffset)*k+(T.jsonmarginX||0),(r0-r*Math.cos(a)-T.yoffset)*k+(T.jsonmarginY||0)]};
+}
+function regions(){
+  let seed=7;const rnd=()=>(seed=seed*48271%2147483647)/2147483647;
+  const inside=([x,y],p)=>p.reduce((c,a,i)=>{const b=p[(i||p.length)-1];return a[1]>y!==b[1]>y&&x<(b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0]?!c:c},false);
+  REG='';
+  for(const k in C){const c=C[k],xs=c.poly.map(p=>p[0]),ys=c.poly.map(p=>p[1]),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
+    const S=[];for(let i=0;i<600&&S.length<Math.min(14,c.f+2);i++){const q=[x0+rnd()*(x1-x0),y0+rnd()*(y1-y0)];if(inside(q,c.poly))S.push(q)}
+    if(c.f<2)continue;
+    if(c.cities&&c.cities.length>1){S.length=0;S.push(...c.cities.map(t=>t.p))}
+    const cells=S.map(a=>{let cell=[[x0,y0],[x1,y0],[x1,y1],[x0,y1]];
+      for(const b of S){if(a===b)continue;const side=p=>(p[0]-(a[0]+b[0])/2)*(b[0]-a[0])+(p[1]-(a[1]+b[1])/2)*(b[1]-a[1]),out=[];
+        cell.forEach((p,i)=>{const q=cell[(i+1)%cell.length],u=side(p),v=side(q);if(u<=0)out.push(p);if(u*v<0)out.push([p[0]+(q[0]-p[0])*u/(u-v),p[1]+(q[1]-p[1])*u/(u-v)])});cell=out}
+      return cell.length?'M'+cell.map(p=>p[0].toFixed(1)+' '+p[1].toFixed(1)).join('L')+'Z':''}),d=cells.join('');
+    if(c.cities&&c.cities.length>1)c.cells=cells;
+    REG+=`<clipPath id="cl-${k}"><path d="${c.d}"/></clipPath><path class="reg" clip-path="url(#cl-${k})" d="${d}"/>`}
+}
+const svg=(tag,at)=>{const e=document.createElementNS('http://www.w3.org/2000/svg',tag);for(const k in at)e.setAttribute(k,at[k]);return e};
+const arrow=(g,a,b,col)=>{const u=V.w/box().width,t=Math.atan2(b[1]-a[1],b[0]-a[0]),h=18*u;
+  const d=`M${a}L${b}M${b[0]-h*Math.cos(t-.5)} ${b[1]-h*Math.sin(t-.5)}L${b}L${b[0]-h*Math.cos(t+.5)} ${b[1]-h*Math.sin(t+.5)}`;
+  g.innerHTML=`<path d="${d}" style="fill:none;stroke:#000;stroke-width:8"/><path d="${d}" style="fill:none;stroke:${col};stroke-width:4"/>`};
+// марш (2,5 с), затем перестрелка (4 с), и только потом меняется цвет страны
+let live=[],busy=0,battles=[],pick='all';
+const ship=(c,u)=>`<g transform="scale(${u})"><path d="M-14 0H14L8 8H-9Z" fill="${c}" stroke="#fff"/><path d="M-6 0V-6H4V0M-1 -6V-12" fill="#ddd" stroke="#222" stroke-width="2"/></g>`;
+function play([a,b,col,t,dcol,msg,sea,drones,role,path,undo,info],wait){
+  const u=V.w/box().width,g=svg('g',{class:'fx'}),line=svg('g',{}),shots=svg('g',{}),orders=svg('g',{});
+  live.push(g);busy++;$('map').append(g);g.append(line);if(path)line.innerHTML=`<path d="M${path.join('L')}" style="fill:none;stroke:${col};stroke-width:4;stroke-dasharray:10 6"/>`;else arrow(line,a,b,col);g.append(orders);
+  const P_=path||[a,b],seg=P_.slice(1).map((q,i)=>Math.hypot(q[0]-P_[i][0],q[1]-P_[i][1])),L=seg.reduce((x,y)=>x+y,0)||1,end_=P_[P_.length-2],dx=b[0]-end_[0]||.01,dy=b[1]-end_[1],len_=Math.hypot(dx,dy)||1,ux=dx/len_,uy=dy/len_,deg=Math.atan2(dy,dx)*180/Math.PI;
+  const at=(q,o)=>{let d=q*L,i=0;while(i<seg.length-1&&d>seg[i])d-=seg[i++];
+    const p=P_[i],r=P_[i+1],l=seg[i]||1,x=(r[0]-p[0])/l,y=(r[1]-p[1])/l;return[p[0]+x*d-y*o,p[1]+y*d+x*o]},stop=Math.max(.3,1-(sea?70:40)*u/L);
+  const unit=(kind,c,turn,p,goal)=>{const e=svg('g',{});
+    e.innerHTML=kind==='ship'?ship(c,u*1.2):glyph(kind,c,u*(kind==='man'?.24:.36),Math.abs(turn)>90);
+    g.append(e);return{e,kind,p,goal}};
+  const side=(i,n)=>(i-(n-1)/2)*(sea?7:15)*u;
+  const A=(sea?['ship','ship','jet','ship','ship','jet']:['tank','man','tank','man','tank','man']).concat(drones?['drone','drone']:[]).map((k,i)=>unit(k,col,deg,at(0,side(i,6)),at(stop,side(i,6))));
+  const D=(sea?['ship','man','ship','man']:['man','tank','man','tank']).map((k,i)=>unit(k,dcol,deg+180,at(1,side(i,4)),at(1,side(i,4))));
+  g.append(shots);
+  if(path)A.forEach((v,i)=>{v.q=0;v.o=side(i,6)});
+  const mine=role==='A'?A:role==='D'?D:null,end=mine?21000:7000,speed=L/5000;
+  let flank=false;
+  const B={t,sea,mine,
+    // приказ игрока: выбранные войска идут в указанную точку
+    order(to,k){
+      const ok=sea?!k:k&&(k===t||C[t].nb.has(k));if(!ok)return;
+      const group=mine.filter(v=>pick==='all'||(pick==='inf'?v.kind==='man':v.kind==='tank'));if(!group.length)return;
+      const g2=svg('g',{});orders.innerHTML='';orders.append(g2);arrow(g2,group[0].p,to,'#7dffb0');
+      group.forEach(v=>delete v.q);group.forEach((v,i)=>v.goal=[to[0]+(i%3-1)*16*u,to[1]+((i/3|0)-.5)*16*u]);
+      // удар сбоку даёт шанс переломить бой
+      const c=D[0].p,x=to[0]-c[0],y=to[1]-c[1],r=Math.hypot(x,y);
+      if(role==='A'&&r<90*u&&Math.abs(x*uy-y*ux)>r*.7)flank=true;
+    }};
+  if(role==='D'){
+    B.info=info;B.help=0;
+    // подкрепление: свежие войска на защиту
+    B.send=()=>{if(B.help>=2||N[me].inf<5)return;N[me].inf-=5;B.help++;
+      for(let i=0;i<4;i++){const o=side(i,4)+22*u*B.help,p=at(1,o);D.push(unit(i%2?'tank':'man',C[me].col,deg+180,p,p))}
+      g.append(shots)};
+  }
+  if(mine)battles.push(B);
+  const start=performance.now()+wait;let last=0,prev=start;
+  (function step(now){
+    if(!live.includes(g))return;
+    const ms=(now-start)*rate,dt=Math.max(0,now-Math.max(prev,start))*rate;prev=now;
+    for(const v of[...A,...D]){if(v.q!==undefined){v.q=Math.min(stop,v.q+dt/5000*stop);v.p=at(v.q,v.o);v.e.setAttribute('transform',`translate(${v.p[0]} ${v.p[1]})`);continue}const x=v.goal[0]-v.p[0],y=v.goal[1]-v.p[1],r=Math.hypot(x,y),m=Math.min(r,speed*dt);
+      if(r>0)v.p=[v.p[0]+x/r*m,v.p[1]+y/r*m];v.e.setAttribute('transform',`translate(${v.p[0]} ${v.p[1]})`)}
+    if(ms>3500&&now-last>140){last=now;const any=l=>l[Math.random()*l.length|0],r=()=>Math.random()*16-8;let h='';
+      for(let i=0;i<4;i++){const x=any(A).p,y=any(D).p,[f,to]=i%2?[y,x]:[x,y];if(Math.hypot(x[0]-y[0],x[1]-y[1])>150*u)continue;
+        h+=`<path d="M${f}L${to}" style="stroke:#ffe34d;stroke-width:2;stroke-dasharray:6 8;fill:none"/><circle cx="${to[0]+r()*u}" cy="${to[1]+r()*u}" r="${(4+Math.random()*9)*u}" fill="${i%2?'#ff5a1f':'#ffa200'}" opacity=".85"/>`}
+      shots.innerHTML=h;boom()}
+    if(ms<end)requestAnimationFrame(step);
+    else{g.remove();live.splice(live.indexOf(g),1);battles=battles.filter(x=>x!==B);busy--;delete C[t].hold;for(const c of C[t].cities||[])delete c.hold;
+      if(B.help&&undo&&Math.random()<.3*B.help){undo();msg=`Подкрепление отбило атаку: ${C[t].n}`;over='';check()}
+      if(flank&&C[t].own!==me&&Math.random()<.2){C[t].own=me;msg=`Обход с фланга удался: ${C[t].n} захвачена!`;check()}
+      if(msg)log.unshift(msg);draw()}
+  })(start);
+}
+// начал ли игрок тянуть стрелку от своих войск
+function orderAt(e){
+  const p=pt(e),r=30*V.w/box().width;
+  for(const B of battles)if(B.mine.some(v=>Math.hypot(v.p[0]-p[0],v.p[1]-p[1])<r))return{B,p};
+}
+const pt=e=>{const r=box(),u=V.w/r.width;return[V.x+(e.clientX-r.left)*u,V.y+(e.clientY-r.top)*u]};
+const hit=e=>{const el=document.elementFromPoint(e.clientX,e.clientY);return el&&el.dataset&&el.dataset.k};
+// ископаемые: значок, название, цена
+const RES={o:['','нефть',30],g:['','газ',25],c:['','уголь',18],i:['','железо',20],z:['','золото',35],w:['','лес',12],h:['','зерно',15],s:['','соль',10],f:['','рыба',12],v:['','виноград',12],m:['','медь',20],u:['','уран',30]};
+const HAS='ru o de c fr u gb o it v tr m es m ua h pl c nl g be c se i cz c ch z ro o no o fi w pt v at i hu h rs m by s dk f gr v ie f bg m hr v si w sk i lt h ba c is f ee w lv w md v al o mk m me w kv c lu i li z ad w mc z sm s va z mt f cy m'.split(' ');
+const res=k=>RES[HAS[HAS.indexOf(k)+1]]||RES.s;
+const partners=()=>Object.keys(trade).filter(o=>trade[o]>turn&&land(o).length&&o!==me);
+// игрок зарабатывает только торговлей (и данью)
+const earn=()=>{const t=partners();return t.length?Math.round((t.reduce((a,o)=>a+res(o)[2],0)+land(me).reduce((a,c)=>a+res(c.k)[2],0)/2)*(1+bonus(N[me])/100)):0};
+let shop=false;
+// значки (100×60), нарисованы одним цветом
+const IC={man:'M50 4a8 8 0 1 1-.1 0M38 24h24l4 18h-7v16h-7V44h-4v14h-7V42h-7ZM68 6h4v42h-4Z',aim:'M50 6a24 24 0 1 1-.1 0M50 14a16 16 0 1 0 .1 0M47 0h6v24h-6ZM47 36h6v24h-6ZM20 27h24v6H20ZM56 27h24v6H56Z',med:'M40 8h20v14h14v18H60v14H40V40H26V22h14Z',radio:'M30 22h40v34H30ZM36 4h5v18h-5ZM38 30h24v8H38Z',tank:'M8 38h84l-9 16H17ZM26 22h34l6 14H20ZM58 25h36v6H58Z',apc:'M12 20h56l20 14v12H12ZM22 41a8 8 0 1 0 .1 0M48 41a8 8 0 1 0 .1 0M74 41a8 8 0 1 0 .1 0',truck:'M8 16h52v28H8ZM64 24h18l10 12v8H64ZM22 40a8 8 0 1 0 .1 0M76 40a8 8 0 1 0 .1 0',gun:'M20 40L84 8l4 8-60 34ZM28 34a12 12 0 1 0 .1 0M8 52h40v6H8Z',mlrs:'M16 14l56-10 6 18-56 10ZM10 36h76v10H10ZM24 44a7 7 0 1 0 .1 0M70 44a7 7 0 1 0 .1 0',jet:'M96 30L70 24 48 4h-9l11 22H26L14 14H7l7 16-7 16h7l12-12h24L39 56h9l22-20Z',bomber:'M94 30L66 25 36 2h-8l14 25H18l-8-9H4l5 12-5 12h6l8-9h24L28 58h8l30-23Z',plane:'M10 26h60q24 0 24 8T70 40H24L8 14h9l14 12ZM42 34h20L44 58h-8Z',heli:'M10 8h80v4H10ZM48 10h5v10h-5ZM34 20h30q22 4 22 18T64 46H40L30 34 8 30V18h6l6 8 14 2ZM36 52h44v5H36Z',drone:'M6 26l40-4 4-12h4l4 12 40 4v7l-40 3-2 14 10 5v4H34v-4l10-5-2-14-36-3Z',rocket:'M50 2q16 16 12 40H38Q34 18 50 2ZM38 32L22 54h16ZM62 32l16 22H62ZM44 46h12l-6 14Z',radar:'M18 8q46-6 52 44L18 8M42 30l26-22 4 5-24 22ZM40 40l12 18H24Z',aa:'M22 36L70 4l5 7-48 32ZM34 44L82 12l5 7-48 32ZM14 40h30l10 18H8Z',boat:'M8 36h84L78 52H20ZM34 22h26v14H34ZM46 8h4v14h-4Z',ship:'M4 38h92L82 54H16ZM22 28h54v10H22ZM36 16h22v12H36ZM46 2h4v14h-4ZM76 24l20-4v4l-18 6Z',sub:'M6 38q0-12 22-12h14V14h16v12q34 2 36 12-4 14-44 14T6 38ZM48 4h4v10h-4Z',carrier:'M2 28h96v8L84 52H18L2 36ZM62 12h14v16H62ZM14 20l24-4v5l-22 5Z',plant:'M10 56V28l22 12V28l22 12V28l22 12V6h12v50Z',oil:'M20 16h26v40H20ZM54 6h10v50H54ZM70 28h16v28H70ZM46 30h8v6h-8Z',power:'M56 2L24 34h18L34 58l40-36H54L66 2Z',bank:'M50 2l44 18H6ZM16 26h10v22H16ZM45 26h10v22H45ZM74 26h10v22H74ZM6 50h88v8H6Z',farm:'M46 20h8v38h-8ZM50 2l9 14-9 8-9-8ZM28 16q18 2 18 22-18-2-18-22ZM72 16q-18 2-18 22 18-2 18-22Z',wall:'M8 20h12v10h12V20h12v10h12V20h12v10h12V20h12v36H8Z',book:'M6 10q24-8 42 4v42Q30 46 6 52ZM94 10q-24-8-42 4v42q18-10 42-4Z',eye:'M4 30q46-44 92 0-46 44-92 0ZM50 16a14 14 0 1 0 .1 0'};
+// [ключ, название, значок, цена, сила, корабли, по-английски, описание]
+const row=t=>t.split(';').map(x=>{const[k,n,ic,pr,pw,sh,en,d]=x.split(',');return[k,n,ic,+pr,+pw,+sh,en,d||(+pw?'Сила +'+pw:'')]});
+const ITEMS={
+'Армия':row('inf,Пехота,man,10,0,0,Infantry,Основа армии;mot,Мотопехота,man,16,1.2,0,Motor infantry;mar,Морская пехота,man,20,1.6,0,Marines;vdv,Десантники,man,22,1.8,0,Paratroopers;mtn,Горные стрелки,man,18,1.4,0,Mountain troops;spec,Спецподразделения,aim,30,2.5,0,Special forces;snp,Снайперы,aim,15,1,0,Snipers;sap,Сапёры,gun,14,.9,0,Sappers;eng,Инженеры,truck,16,1,0,Engineers;med,Военные медики,med,14,.6,0,Field medics;sig,Связисты,radio,12,.7,0,Signal troops;res,Резервисты,man,7,.5,0,Reservists;brd,Пограничники,wall,12,.8,0,Border guards'),
+'Техника':row('tank,Основной танк,tank,30,0,0,Main battle tank,Нужно топливо;htank,Тяжёлый танк,tank,50,4,0,Heavy tank;ltank,Лёгкий танк,tank,22,1.6,0,Light tank;ifv,БМП,apc,24,1.9,0,IFV;apc,БТР,apc,18,1.2,0,APC;car,Бронеавтомобиль,apc,12,.8,0,Armoured car;truck,Военный грузовик,truck,8,.4,0,Army truck;spg,САУ,tank,40,3.4,0,Self-propelled gun;art,Гаубица,gun,25,2,0,Howitzer;mort,Миномёт,gun,12,.9,0,Mortar;mlrs,РСЗО,mlrs,45,4,0,Rocket artillery;atgm,Противотанковые ракеты,rocket,20,1.6,0,Anti-tank missiles'),
+'Авиация':row('air,Истребитель,jet,35,0,0,Fighter,Нужно топливо;str,Штурмовик,jet,40,3.4,0,Attack aircraft;bomber,Бомбардировщик,bomber,70,6,0,Bomber;strat,Стратегический бомбардировщик,bomber,120,11,0,Strategic bomber;cargo,Транспортный самолёт,plane,30,1.5,0,Transport plane;awacs,Самолёт разведки,plane,55,4,0,Recon plane;heli,Ударный вертолёт,heli,40,3.5,0,Attack helicopter;helit,Транспортный вертолёт,heli,25,1.6,0,Transport helicopter;uav,БПЛА-разведчик,drone,25,0,0,Recon UAV,Сила +2;uavs,Ударный БПЛА,drone,35,3,0,Strike UAV;sh,Дрон-камикадзе,drone,20,0,0,Kamikaze drone,Одна мощная атака'),
+'ПВО и ракеты':row('zen,Зенитное орудие,aa,18,1.2,0,AA gun;aa,ЗРК,aa,40,0,0,SAM system,Оборона +4;aal,ЗРК дальнего действия,aa,80,7,0,Long-range SAM;rep,Станция РЭБ,radar,35,2.6,0,Electronic warfare;radar,Радар,radar,50,0,0,Radar,Убирает туман войны;crm,Крылатые ракеты,rocket,60,5.5,0,Cruise missiles;blm,Баллистические ракеты,rocket,90,8.5,0,Ballistic missiles;silo,Ракетный полигон,rocket,100,0,0,Missile site,Ракетные удары'),
+'Флот':row('ship,Десантный корабль,boat,30,0,0,Landing ship,Корабль для десанта;pboat,Ракетный катер,boat,25,1.2,1,Missile boat;mine,Тральщик,boat,22,.8,1,Minesweeper;corv,Корвет,ship,40,2,1,Corvette;frig,Фрегат,ship,55,3.2,1,Frigate;dest,Эсминец,ship,75,5,1,Destroyer;crus,Крейсер,ship,110,8,2,Cruiser;sub,Подводная лодка,sub,45,2,1,Submarine;nsub,Атомная подлодка,sub,130,10,2,Nuclear submarine;carrier,Авианосец,carrier,150,8,3,Aircraft carrier'),
+'Экономика':row('fac,Завод,plant,60,0,0,Factory,Развитие страны;mfac,Военный завод,plant,90,5,0,Arms factory;npz,НПЗ,oil,60,0,0,Refinery,Топливо ещё на 6 машин;pwr,Электростанция,power,70,0,0,Power plant;npp,АЭС,power,160,0,0,Nuclear plant;shaft,Шахта,plant,50,0,0,Mine shaft;agro,Агрокомплекс,farm,40,0,0,Farm;port,Торговый порт,boat,80,0,0,Trade port;rail,Железная дорога,truck,55,0,0,Railway;bank,Банк,bank,80,0,0,Bank'),
+'Государство':row('fort,Укрепления,wall,25,0,0,Fortifications,Оборона +5;bunk,Бункеры,wall,35,2.5,0,Bunkers;base,Военная база,wall,70,5,0,Military base;afld,Аэродром,plane,60,4,0,Airfield;hosp,Госпиталь,med,50,0,0,Military hospital,Меньше потерь в бою;school,Школа,book,30,0,0,School;acad,Военная академия,book,75,6,0,Military academy;lab,НИИ,book,90,0,0,Research institute;intel,Разведка,eye,65,4.5,0,Intelligence;cyber,Киберкомандование,eye,75,5.5,0,Cyber command')};
+// прибавка к доходу с торговли, %
+const BONUS={bank:25,pwr:15,npp:40,shaft:12,agro:8,port:20,rail:10,school:5,lab:30};
+for(const k in BONUS)for(const x of Object.values(ITEMS).flat())if(x[0]===k)x[7]=`+${BONUS[k]}% к торговле`;
+const ALL=Object.values(ITEMS).flat(),BY={};
+for(const x of ALL){BY[x[0]]=x;COST[x[0]]=[x[1],x[3]]}
+const extra=n=>ALL.reduce((a,x)=>a+(n[x[0]]||0)*x[4],0);
+const bonus=n=>Object.keys(BONUS).reduce((a,k)=>a+(n[k]||0)*BONUS[k],0);
+const icon=k=>`<svg viewBox="0 0 100 60" aria-hidden="true"><path d="${IC[k]}"/></svg>`;
+let tab_='Армия';
+const glyph=(k,c,z,flip)=>`<path transform="scale(${flip?-z:z} ${z}) translate(-50 -30)" d="${IC[k]}" style="fill:${c};stroke:${c==='#111111'?'#fff':'#111'};stroke-width:2;vector-effect:non-scaling-stroke"/>`;
+Object.assign(IC,{drop:'M50 2q26 30 26 40a26 18 0 0 1-52 0q0-10 26-40Z',flame:'M52 2q6 18 20 30t-4 24H34Q18 44 34 24q2 10 10 12-6-18 8-34Z',rock:'M22 20l22-14 30 8 14 24-18 18H28L12 40Z',coin:'M50 4a26 26 0 1 1-.1 0M46 16h8v28h-8Z',tree:'M50 2l24 28H62l18 18H56v10H44V48H20l18-18H26Z',fish:'M8 30q28-30 62-6l22-16v44L70 36Q36 60 8 30Z',grape:'M38 14a9 9 0 1 0 .1 0M62 14a9 9 0 1 0 .1 0M50 28a9 9 0 1 0 .1 0M38 26a9 9 0 1 0 .1 0M62 26a9 9 0 1 0 .1 0M50 42a9 9 0 1 0 .1 0',atom:'M50 6a24 24 0 1 1-.1 0M50 22a8 8 0 1 0 .1 0'});
+const RI={'нефть':['drop','#111111'],'газ':['flame','#ff7a1a'],'уголь':['rock','#444444'],'железо':['rock','#b0bec5'],'золото':['coin','#ffd21f'],'лес':['tree','#2e7d32'],'зерно':['farm','#f2c14e'],'соль':['rock','#ffffff'],'рыба':['fish','#4fc3f7'],'виноград':['grape','#8e44ad'],'медь':['rock','#d9772f'],'уран':['atom','#9be22d']};
+// ряд значков на карте
+const row_=(list,x,y,u)=>list.map(([k,c],i)=>`<g transform="translate(${x+(i-(list.length-1)/2)*17*u} ${y})" style="pointer-events:none">${glyph(k,c,u*.16)}</g>`).join('');
+function store(){
+  const n=N[me],box_=$('shop'),keep=box_.scrollTop;box_.hidden=false;box_.innerHTML='';
+  const el=(tag,cls,text,parent)=>{const d=document.createElement(tag);d.className=cls;d.textContent=text;parent.append(d);return d};
+  const click=(b,fn)=>{b.onclick=()=>{fn();draw()}};
+  const head=el('div','shead','',box_);el('h2','','Магазин',head);el('b','',`Деньги: ${Math.floor(n.g)}`,head);click(el('button','','✕',head),()=>{shop=false});
+  const tabs=el('div','stabs','',box_);for(const name in ITEMS)click(el('button',name===tab_?'on':'',name,tabs),()=>{tab_=name});
+  const list=el('div','sgrid','',box_),coast=land(me).some(x=>x.sea);
+  for(const[u,name,ic,price,,ships,,desc]of ITEMS[tab_]){const c=el('div','scard','',list);
+    el('i','','',c).innerHTML=icon(ic);el('strong','',name,c);el('small','',desc,c);el('small','',`Есть: ${n[u]||0}`,c);
+    const b=el('button','',`Купить · ${price}`,c);click(b,()=>buy(me,u));b.disabled=n.g<price||((ships||u==='ship')&&!coast)}
+  box_.scrollTop=keep;
+}
+function mine(s){
+  const n=N[me],p=$('pop');p.hidden=false;p.innerHTML='';
+  for(const t of[`${flag(me)} ${s.n}: ваша земля`,`Пехота: ${n.inf}`,`Танки: ${n.tank}`,`Авиация: ${n.air}`,`Корабли: ${n.ship}`,`БПЛА: ${n.uav}, дроны-камикадзе: ${n.sh}`,`Ископаемые: ${res(s.k)[1]}`,`Укрепления: ${n.fort}`,`Построено заводов: ${n.fac}`,`Сила армии: ${str(me)}`,`Деньги: ${n.g}, доход с торговли: ${earn()}`,`Ваших стран: ${land(me).length}. Армия и флот у них общие.`]){
+    const d=document.createElement('div');d.textContent=t;p.append(d)}
+  for(const[t,f]of[...(targets(s.k,me).length&&moves&&!busy?[['Отбить города: провести стрелку',()=>{aim=true}]]:[]),['Магазин',()=>{shop=true}],['Закрыть',()=>{sel=null}]]){const b=document.createElement('button');b.textContent=t;b.onclick=()=>{f();draw()};p.append(b)}
+}
+function popup(s){
+  const o=s.own,n=N[me],peace=pact[o]>turn,friend=ally[o],way=route(me,sel),p=$('pop');
+  p.hidden=false;p.innerHTML='';
+  const line=t=>{const d=document.createElement('div');d.textContent=t;p.append(d)};
+  const act=(t,fn,off)=>{const b=document.createElement('button');b.textContent=t;b.disabled=!!off;b.onclick=()=>{note='';fn();draw()};p.append(b)};
+  const seen=n.radar||land(me).some(c=>c.nb.has(sel)),src=land(me).find(c=>c.nb.has(sel));
+  line(`${flag(o)} ${C[o].n}: сила ${seen?str(o):'? (туман войны, нужен радар)'}, ваша ${str(me)}`);
+  const why=mods(me,sel,way,src).why,gate=blocked(me,sel);if(why.length)line('Условия боя: '+why.join(', '));if(gate&&!src)line(`Флот не пройдёт: враг держит ${gate}.`);
+  act('1. Напасть: провести стрелку',()=>{aim=true;note='Зажмите левую кнопку на своей стране и тяните стрелку на цель.'},busy||!moves||peace||friend||!way);
+  if(friend)act('2. Разорвать союз',()=>{delete ally[o]});
+  else act('2. Заключить союз (60)',()=>{asked[o]=turn;if(str(o)<str(me)*1.5&&R()<.7){n.g-=60;ally[o]=1;note='Союз заключён!';log.unshift(`Ход ${turn}: ${C[me].n} и ${C[o].n} заключили союз`)}else note='Вам отказали.'},n.g<60||asked[o]===turn);
+  act(peace?`3. Пакт действует до хода ${pact[o]}`:'3. Пакт о ненападении (40)',()=>{n.g-=40;pact[o]=turn+8;note='Пакт подписан.';log.unshift(`Ход ${turn}: ${C[me].n} и ${C[o].n} подписали пакт`)},peace||friend||n.g<40);
+  act(trade[o]>turn?`4. Торговля до хода ${trade[o]}`:`4. Торговать: ${res(o)[1]}, +${res(o)[2]} за ход и больше`,()=>{trade[o]=turn+8;note='Торговля началась.';log.unshift(`Ход ${turn}: ${C[me].n} торгует со страной ${C[o].n}`)},trade[o]>turn);
+  act('5. Потребовать дань',()=>{tribute[o]=turn+5;const g=Math.max(40,Math.ceil(N[o].g/2));N[o].g=Math.max(0,N[o].g-g);n.g+=g;note=`Получено денег: ${g}.`;log.unshift(`Ход ${turn}: ${C[o].n} платит дань (${C[me].n})`)},str(me)<str(o)*2||friend||tribute[o]>turn);
+  act('6. Перерезать ж/д (1 БПЛА)',()=>{n.uav--;cut[o]=turn+3;log.unshift(`Ход ${turn}: ${C[me].n} перерезает пути: ${C[o].n}`)},!n.uav||cut[o]>turn||friend||peace);
+  act('7. Ракетный удар (50)',()=>{n.g-=50;moves--;for(const u of['inf','tank','air'])N[o][u]=Math.floor(N[o][u]*.75);log.unshift(`Ход ${turn}: ракетный удар, ${C[me].n} → ${C[o].n}`)},!n.silo||n.g<50||!moves||friend||peace);
+  const cs=C[sel].cities||[];if(cs.length)line(`Городов взято вами: ${cs.length-targets(sel,me).length} из ${cs.length}. Стрелку ведите на нужный город.`);
+  act('Закрыть',()=>{sel=null;aim=false});
+  if(note)line(note);
+  else if(!way)line('Напасть нельзя: нет общей границы. Для десанта нужны корабли и близкий берег.');
+  else if(!moves)line('Атаки на этот ход закончились.');
+}
+function alarm(){
+  const B=battles.find(x=>x.send),box_=$('alarm');box_.hidden=!B;if(!B)return;
+  $('atext').textContent=B.info.text;
+  const b=$('ahelp');b.textContent=`Отправить подкрепление (5 пехоты) ${B.help}/2`;b.disabled=B.help>=2||N[me].inf<5;
+  b.onclick=()=>{B.send();alarm()};
+}
+function draw(){
+  if(typeof learning!=='undefined'&&learning&&me)N[me].g=999999;
+  $('pop').hidden=true;$('shop').hidden=true;$('cmd').hidden=!battles.length;
+  const m=$('map');
+  let top='',txt='';
+  for(const k in C){const c=C[k],o=c.own,mark=sel===k?'#fff':me&&route(me,k)?'#ff2a1a':o===me?'#7dffb0':'';
+    const path=`<path data-k="${k}" d="${c.d}" fill="${C[c.hold||o].col}"`;
+    if(mark)top+=path+` style="stroke:${mark};stroke-width:2.5"/>`;else top=path+'/>'+top;
+    if(c.f>1||V.w<500)txt+=`<text x="${c.c[0]}" y="${c.c[1]}">${c.n}</text>`}
+  let towns='',taken='';
+  for(const k in C){const c=C[k];(c.cities||[]).forEach((t,i)=>{const o=t.hold||t.own||c.hold||c.own,u=V.w/box().width;
+    if(c.cells&&o!==(c.hold||c.own))taken+=`<path clip-path="url(#cl-${k})" d="${c.cells[i]}" fill="${C[o].col}" style="pointer-events:none"/>`;
+    if(V.w<600)towns+=`<circle class="town" cx="${t.p[0]}" cy="${t.p[1]}" r="${(i?4:5)*u}" style="fill:${C[o].col}"/>`+(!i||V.w<330?`<text class="city" x="${t.p[0]}" y="${t.p[1]+15*u}" style="font-size:${11*u}px">${t.n}</text>`:'')})}
+  let fleet='';
+  for(const k in C){const c=C[k],o=c.hold||c.own,u=V.w/box().width;
+    if(c.port&&N[o].ship>0)fleet+=`<g style="pointer-events:none" transform="translate(${c.port})">${ship(C[o].col,u)}<text y="${20*u}" style="font-size:${11*u}px">${N[o].ship}</text></g>`}
+  if(V.w<520)for(const k in C){const c=C[k];const u=V.w/box().width;fleet+=row_([RI[res(k)[1]]],c.c[0],c.c[1]-27*u,u*1.15)}
+  m.innerHTML=other+top+taken+REG+marks()+fleet+txt+towns;view();live.forEach(g=>m.append(g));Q.splice(0).forEach((b,i)=>play(b,i*500));alarm();$('cmd').hidden=!battles.length;
+  for(const x of $('cmd').querySelectorAll?$('cmd').querySelectorAll('button'):[]){x.style.opacity=x.dataset.p===pick?1:.5;x.onclick=()=>{pick=x.dataset.p;draw()}}if(!busy&&note==='Идёт бой…')note='Бой окончен.';$('act').innerHTML='';
+  $('log').innerHTML=log.slice(0,8).map(t=>`<div>${t}</div>`).join('');
+  const s=sel&&C[sel];
+  if(s){const e=N[s.own];$('info').textContent=`${s.n}: владелец ${C[s.own].n}, пехота ${e.inf}, танки ${e.tank}, авиация ${e.air}, флот ${e.ship}, укрепления ${e.fort}.`}
+  if(!me){$('top').textContent='Нажмите на любую страну на карте и начните за неё.';if(s)btn(`Играть за: ${s.n}`,()=>{me=sel;draw()});return}
+  const n=N[me];
+  $('top').textContent=busy?'Идёт бой…':over||`${C[me].n}. Ход ${turn}. Деньги ${n.g}, доход ${earn()}. Пехота ${n.inf}, танки ${n.tank}, авиация ${n.air}, флот ${n.ship}. Атак осталось: ${moves}. ★ ${vp(me)}/${Math.ceil(vp()*.65)}. Топливо на ${fuel(me)} машин. ${winter()?'Зима':'Лето'}.`;
+  if(over){$('info').textContent=over;btn(SET.phone?over+' Новая игра':'Новая игра',init);return}
+  btn('Магазин',()=>{shop=true;draw()});if($('act').lastChild)$('act').lastChild.className='bshop';
+  btn(`Закончить ход ${turn} · ${n.g} · атак: ${moves}`,end,busy);
+  if(shop)store();else if(s&&s.own!==me)popup(s);else if(s)mine(s);
+}
+let rate=1,aggr=.12;
+const screen=id=>{for(const x of['main','opts','bye'])$(x).hidden=x!==id};
+$('bplay').onclick=()=>screen('');$('bopts').onclick=()=>screen('opts');$('bexit').onclick=()=>screen('bye');
+$('oback').onclick=$('breturn').onclick=()=>screen('main');
+const SET={music:30,war:60,ui:50,phone:navigator.maxTouchPoints>1,keys:{end:'Space',shop:'KeyM',in:'Equal',out:'Minus',close:'Escape'}};
+try{Object.assign(SET,JSON.parse(localStorage.getItem('set')||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem('set',JSON.stringify(SET))}catch(e){}};
+$('ospeed').onclick=()=>{rate=rate===1?2.5:1;$('ospeed').textContent='Скорость боя: '+(rate===1?'обычная':'быстрая')};
+// сложность ботов: шанс напасть, с какого хода, нужное превосходство, нападений за ход, покупки, доход
+const LEVELS=[{name:'лёгкая',p:.1,from:5,ratio:1.2,max:1,buys:6,inc:1},{name:'средняя',p:.3,from:3,ratio:.8,max:2,buys:8,inc:1.2},{name:'сложная',p:.6,from:2,ratio:.55,max:3,buys:12,inc:1.7}];
+const level=()=>LEVELS[SET.lvl]||LEVELS[1];
+const showLevel=()=>{$('olevel').textContent='Сложность ботов: '+level().name};
+$('olevel').onclick=()=>{SET.lvl=(LEVELS.indexOf(level())+1)%3;save();showLevel()};showLevel();
+function botsAttack(){
+  const L=level();if(turn<L.from||(typeof learning!=='undefined'&&learning))return;
+  let done=0;
+  for(const k of Object.keys(C).sort(()=>R()-.5)){
+    if(done>=L.max)return;
+    if(k===me||!land(k).length||pact[k]>turn||ally[k]||str(k)<str(me)*L.ratio||R()>L.p)continue;
+    const t=Object.keys(C).find(t=>C[t].own===me&&route(k,t));
+    if(t){fight(k,t);done++}
+  }
+}
+$('onews').onclick=()=>{$('log').hidden=!$('log').hidden;$('onews').textContent='Новости: '+($('log').hidden?'выключены':'включены')};
+// звук создаётся прямо в браузере, без файлов
+let AC=null,note_i=0,lastShot=0;
+function tone(freq,len,vol,type='triangle'){if(!AC||vol<=0)return;const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime;o.type=type;o.frequency.value=freq;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+len);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+len)}
+function boom(){if(!AC||!SET.war||Date.now()-lastShot<220)return;lastShot=Date.now();
+  const len=AC.sampleRate*.25,buf=AC.createBuffer(1,len,AC.sampleRate),d=buf.getChannelData(0);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*(1-i/len)**3;
+  const src=AC.createBufferSource(),g=AC.createGain();src.buffer=buf;g.gain.value=SET.war/250;src.connect(g);g.connect(AC.destination);src.start();tone(70,.25,SET.war/300,'sine')}
+// 15 мелодий разных жанров. Ноты: символ = полутон от тоники, «-» = пауза.
+// [название, тембр, шаг мс, тоника Гц, длина ноты с, бас, барабаны (K бочка, S удар), часть A, часть B]
+const TRACKS=[
+['Боевой марш','sawtooth',150,294,.28,'0-0-8-5-','K---S---','0-007---5325709-','8-88C---A875777-'],
+['Рыцарская атака','sawtooth',130,262,.22,'0-705-70','K--KS---','7-777-C-7-777-E-','FEC-A-8-7-7-7---'],
+['Победа','square',160,294,.3,'0---5-7-','K---K-S-','0-447-7-C---7-C-','9-9999CBC---0---'],
+['Ля-ля-ля (весёлая песенка)','triangle',170,330,.25,'0-7-0-7-','K-S-K-S-','4-4-5-77-4-2-00-','9-9-7-55-4-2-4--'],
+['Вальс королей','triangle',210,262,.45,'0--7--','K--S--','4-7-C-B-9-7-','9-5-9-7-4-0-'],
+['Полька','square',115,349,.14,'0-7-0-7-','K-S-K-S-','047C7404259E9525','74747B7BC9754200'],
+['Восточный караван','sawtooth',175,247,.3,'0--0-7--','K-SKK-S-','0-14-5-414-1-0--','78-7-54-5414-0--'],
+['8-бит герой','square',105,392,.1,'00CC0CC0','K-S-KKS-','0-7C-7-5-3-57---','CAA875-78-A-C---'],
+['Тайная разведка','triangle',230,220,.2,'0---3---','K-------','0--3--7-6--3----','0--3--8-7--2----'],
+['Морской поход','sawtooth',190,220,.4,'0--7--5--7--','K--S--','0-355-7-8-7-5-3-','7-CC-A-8-7-5-7--'],
+['Тихий лагерь','sine',320,262,.9,'0---9---','--------','4---7---9-7-4---','5---9---7-4-2---'],
+['Народный танец','square',140,294,.18,'0-7-3-7-','K-KSK-KS','77A8757-55875357','AACAA875785320--'],
+['Гимн','triangle',300,262,.7,'0-5-7-0-','K---S---','0-4-7-C-9-C-7---','5-9-C-E-C-B-C---'],
+['Диско-штаб','square',125,330,.12,'0C0C0C0C','K-S-K-S-','--7-7-A-7---5-3-','--7-7-C-A---7---'],
+['Грозная битва','sawtooth',120,196,.16,'00000011','KKS-KKSS','0-0-1-0-6-5-1-0-','CCCC-D-C-6-7-8-7']];
+function drum(freq,vol){if(!AC||vol<=0)return;const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime;o.frequency.setValueAtTime(freq,t);o.frequency.exponentialRampToValueAtTime(40,t+.15);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+.18);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+.18)}
+let track=0,since=0;
+// номер мелодии зависит от часов: меняется каждые 3 минуты и не сбрасывается при перезапуске
+let off=0,shown=-1;
+function pickTrack(){
+  const n=(Math.floor(Date.now()/120000)+off)%TRACKS.length;if(n===shown)return;
+  shown=track=n;note_i=0;const name=`${n+1}/${TRACKS.length}. ${TRACKS[n][0]}`;$('tname').textContent=name;$('info').textContent='Музыка: '+name}
+function nextTrack(){off++;pickTrack()}
+function loop_music(){pickTrack();march();setTimeout(loop_music,TRACKS[track][2])}
+function march(){
+  const[,wave,,root,len,bass,drums,A,B]=TRACKS[track],tune=A+A+B+A,i=note_i++,v=SET.music/100,soft=wave==='sine'||wave==='triangle'?2:1;
+  const hz=(c,base)=>base*2**(parseInt(c,36)/12),m=tune[i%tune.length],b=bass[i%bass.length],d=drums[i%drums.length];
+  if(m!=='-')tone(hz(m,root),len,v*.06*soft,wave);
+  if(b!=='-')tone(hz(b,root/4),len+.05,v*.09,'triangle');
+  if(d==='K')drum(150,v*.4);if(d==='S')drum(320,v*.18);
+}
+function startAudio(){const A=window.AudioContext||window.webkitAudioContext;if(!A)return;if(!AC){AC=new A();
+  since=Date.now();loop_music()}AC.resume()}
+addEventListener('pointerdown',e=>{startAudio();if(e.target.closest&&e.target.closest('button'))tone(660,.07,SET.ui/600,'square')});
+for(const k of['music','war','ui']){$('v-'+k).value=SET[k];$('v-'+k).oninput=e=>{SET[k]=+e.target.value;save()}}
+function fullscreen(){
+  const d=document,el=d.documentElement;
+  const fail=()=>{for(const id of['bfull','info'])$(id).textContent='Здесь полный экран заблокирован. Откройте игру на её отдельной странице'};
+  if(d.fullscreenElement||d.webkitFullscreenElement){(d.exitFullscreen||d.webkitExitFullscreen).call(d);return}
+  const go=el.requestFullscreen||el.webkitRequestFullscreen;if(!go)return fail();
+  try{const r=go.call(el);if(r&&r.catch)r.catch(fail)}catch(e){fail()}
+}
+$('bfull').onclick=$('zfull').onclick=fullscreen;
+for(const ev of['fullscreenchange','webkitfullscreenchange'])addEventListener(ev,()=>{$('bfull').textContent=document.fullscreenElement||document.webkitFullscreenElement?'🗗 Оконный режим':'⛶ На весь экран'});
+const STEPS=['Это карта Европы. Тяните её левой кнопкой мыши, колёсиком или кнопками + и − меняйте масштаб.',
+'Нажмите на свою страну: там видны войска, деньги и кнопка «Магазин».',
+'Откройте магазин: нажмите кнопку «Магазин» внизу. Вы увидите весь арсенал по разделам: армия, техника, авиация, ракеты, флот и постройки.',
+'Для завоевания стран нужна сильная армия, например танки. Купите их в разделе «Техника».',
+'Танкам и истребителям нужно топливо. Его даёт НПЗ: купите его в разделе «Экономика», каждый НПЗ заправляет ещё 6 машин. Без топлива лишняя техника воюет вполсилы.',
+'Нажмите на соседнюю страну и выберите «Торговать». Деньги придут после конца хода.',
+'Чтобы напасть, нажмите на соседа, выберите «Напасть» и протяните стрелку от своей страны к городу.',
+'Во время боя тяните стрелки от своих войск, чтобы направлять их.',
+'Кнопка «Закончить ход» внизу даёт новые атаки и доход. Для победы возьмите 65% победных очков ★. Удачи!'];
+let step=0;
+function tut(n){step=Math.max(0,Math.min(STEPS.length-1,n));$('tuttext').textContent=`${step+1}/${STEPS.length}. ${STEPS[step]}`;$('tutback').disabled=!step;$('tutnext').textContent=step===STEPS.length-1?'Закончить обучение':'Далее'}
+// во время обучения деньги не кончаются
+var learning=false;
+function finishTutorial(){
+  learning=false;$('tut').hidden=true;if(Object.keys(C).length)init();screen('main');
+  $('bplay').dataset.hint=SET.lang==='en'?'Press to start the game':'Нажмите, чтобы начать игру';
+}
+$('tutnext').onclick=()=>step===STEPS.length-1?finishTutorial():tut(step+1);$('tutback').onclick=()=>tut(step-1);$('tutclose').onclick=finishTutorial;
+$('btut').onclick=()=>{screen('');delete $('bplay').dataset.hint;learning=true;if(Object.keys(C).length)init();tut(0);$('tut').hidden=false};
+$('bplay').onclick=()=>{screen('');delete $('bplay').dataset.hint;learning=false;$('tut').hidden=true};
+$('oarrow').onclick=()=>screen('main');
+$('marrow').onclick=()=>{$('tut').hidden=true;screen('main')};
+// на Android можно закрепить горизонтальное положение (iPhone этого не позволяет)
+$('brot').onclick=async()=>{
+  try{const el=document.documentElement;if(!document.fullscreenElement)await el.requestFullscreen();await window.screen.orientation.lock('landscape')}
+  catch(e){$('brot').textContent='Поверните телефон руками и включите автоповорот'}
+};
+$('pphone').onclick=()=>{$('pick').hidden=true;device(true);document.body.classList.add('land');$('brot').onclick()};
+$('ppc').onclick=()=>{$('pick').hidden=true;device(false);document.body.classList.remove('land')};
+$('bnext').onclick=()=>nextTrack();
+function tab(name){for(const x of['snd','keys','dev','game'])$('t-'+x).hidden=x!==name;for(const b of $('ring').children||[])b.className=b.dataset.tab===name?'on':''}
+$('ring').onclick=e=>{const b=e.target.closest('button');if(b)tab(b.dataset.tab)};tab('snd');
+function device(phone){SET.phone=phone;save();document.body&&document.body.classList.toggle('phone',phone);$('d-phone').textContent=(phone?'✅ ':'')+'Телефон';$('d-pc').textContent=(phone?'':'✅ ')+'Компьютер'}
+$('d-pc').onclick=()=>device(false);$('d-phone').onclick=()=>device(true);device(SET.phone);
+const NAMES={end:'Закончить ход',shop:'Магазин',in:'Приблизить',out:'Отдалить',close:'Закрыть окно'};let waiting='';
+const keyName=c=>c.replace('Key','').replace('Digit','').replace('Space','Пробел').replace('Equal','+').replace('Minus','−').replace('Escape','Esc');
+function keys(){$('t-keys').innerHTML='';for(const k in NAMES){const b=document.createElement('button');b.textContent=`${NAMES[k]}: ${waiting===k?'нажмите клавишу…':keyName(SET.keys[k])}`;b.onclick=()=>{waiting=k;keys()};$('t-keys').append(b)}
+  const r=document.createElement('button');r.textContent='↺ Сбросить назначение клавиш';r.onclick=()=>{SET.keys={end:'Space',shop:'KeyM',in:'Equal',out:'Minus',close:'Escape'};waiting='';save();keys()};$('t-keys').append(r)}
+keys();
+addEventListener('keydown',e=>{
+  if(waiting){e.preventDefault();SET.keys[waiting]=e.code;waiting='';save();keys();return}
+  if(!me||['main','opts','bye','menu'].some(x=>$(x).hidden===false))return;
+  const a=Object.keys(SET.keys).find(k=>SET.keys[k]===e.code);if(!a)return;e.preventDefault();if(e.repeat)return;
+  if(a==='end'){if(!busy&&!over)end()}else if(a==='shop'){shop=!shop;draw()}else if(a==='close'){shop=false;sel=null;aim=false;draw()}else zoomAt(a==='in'?1.5:1/1.5,...mid());
+});
+const box=()=>$('map').getBoundingClientRect();
+function view(){
+  const r=box(),q=r.height/r.width;V.w=Math.min(V.w,W,H/q);const h=V.w*q;
+  V.x=Math.max(0,Math.min(W-V.w,V.x));V.y=Math.max(0,Math.min(H-h,V.y));
+  $('map').setAttribute('viewBox',`${V.x} ${V.y} ${V.w} ${h}`);
+  $('map').style.fontSize=(document.body&&document.body.className.includes('phone')?11:20)*V.w/r.width+'px';
+}
+// масштаб вокруг точки экрана
+function zoomAt(k,cx,cy){
+  const r=box(),q=r.height/r.width,w=Math.max(60,Math.min(W*(SET.phone?1:.7),H/q*(SET.phone?1:.7),V.w/k)),px=(cx-r.left)/r.width,py=(cy-r.top)/r.height;
+  V.x+=(V.w-w)*px;V.y+=(V.w-w)*q*py;V.w=w;draw();
+}
+const mid=()=>{const r=box();return[r.left+r.width/2,r.top+r.height/2]};
+$('zi').onclick=()=>zoomAt(1.5,...mid());$('zo').onclick=()=>zoomAt(1/1.5,...mid());
+const M=$('map'),P=new Map();let moved=0,gap=0;
+M.addEventListener('wheel',e=>{e.preventDefault();zoomAt(Math.exp(-e.deltaY*.0015),e.clientX,e.clientY)},{passive:false});
+M.addEventListener('pointerdown',e=>{if(e.button)return;M.setPointerCapture(e.pointerId);if(!P.size)moved=0;P.set(e.pointerId,[e.clientX,e.clientY]);gap=0;
+  const o=P.size===1&&orderAt(e);if(o){from={p:o.p,B:o.B,g:svg('g',{class:'fx'})};M.append(from.g);return}
+  const k=hit(e);if(aim&&P.size===1&&k&&C[k].own===me){from={p:pt(e),g:svg('g',{class:'fx'})};M.append(from.g)}});
+M.addEventListener('pointermove',e=>{
+  const o=P.get(e.pointerId);if(!o)return;
+  if(from){arrow(from.g,from.p,pt(e),C[me].col);return}
+  const dx=e.clientX-o[0],dy=e.clientY-o[1];P.set(e.pointerId,[e.clientX,e.clientY]);moved+=Math.hypot(dx,dy);
+  if(P.size===2){const[a,b]=[...P.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(gap)zoomAt(d/gap,(a[0]+b[0])/2,(a[1]+b[1])/2);gap=d;moved=99;return}
+  if(moved>5){M.classList.add('drag');const k=V.w/box().width;V.x-=dx*k;V.y-=dy*k;view()}
+});
+function up(e){
+  if(!P.delete(e.pointerId))return;M.classList.remove('drag');gap=0;
+  if(from&&from.B){const f=from;f.g.remove();from=null;if(e.type==='pointerup'&&moved>5)f.B.order(pt(e),hit(e));return}
+  if(from){const k=hit(e),a=from.p,b=pt(e);from.g.remove();from=null;
+    if(e.type==='pointerup'&&k&&moves&&!busy&&!over&&!(pact[C[k].own]>turn)&&!ally[C[k].own]&&route(me,k)){
+      aim=false;moves--;delete trade[C[k].own];sel=k;aimAt=b;fight(me,k);
+      note='Идёт бой…';check();draw()}
+    else{note='Сюда напасть нельзя. Проведите стрелку на соседа.';draw()}
+    return}
+  if(e.type==='pointerup'&&moved<=5){const el=document.elementFromPoint(e.clientX,e.clientY),k=el&&el.dataset&&el.dataset.k;if(k){sel=k;shop=false;note='';aim=false;draw()}}
+}
+M.addEventListener('pointerup',up);M.addEventListener('pointercancel',up);
+addEventListener('resize',view);
+$('top').textContent='Загружаю карту…';
+const sc=document.createElement('script');
+window.Highcharts={maps:{}};
+sc.src='https://cdn.jsdelivr.net/npm/@highcharts/map-collection@1.1.4/custom/europe.js';
+sc.onload=()=>load(Highcharts.maps['custom/europe']);
+sc.onerror=()=>$('list').textContent='Карта не загрузилась. Проверьте интернет и обновите страницу.';
+document.head.append(sc);
+// ===== язык: переводим надписи на экране =====
+const EN=ALL.map(x=>x[1]+'='+x[6]).join(';')+';'+`Нас атакуют!=We are under attack!;Отправить подкрепление=Send reinforcements;Подкрепление отбило атаку=Reinforcements repelled the attack;пехоты=infantry;Сложность ботов=Bot difficulty;лёгкая=easy;средняя=medium;сложная=hard;Выберите устройство=Choose your device;Откройте магазин: нажмите кнопку «Магазин» внизу. Вы увидите весь арсенал по разделам: армия, техника, авиация, ракеты, флот и постройки.=Open the Shop with the button at the bottom. It has the whole arsenal by section: army, vehicles, aviation, missiles, navy and buildings.;Для завоевания стран нужна сильная армия, например танки. Купите их в разделе «Техника».=To conquer countries you need a strong army, for example tanks. Buy them under Vehicles.;Танкам и истребителям нужно топливо. Его даёт НПЗ: купите его в разделе «Экономика», каждый НПЗ заправляет ещё 6 машин. Без топлива лишняя техника воюет вполсилы.=Tanks and fighters need fuel. A refinery provides it: buy one under Economy, each fuels 6 more vehicles. Without fuel the extra vehicles fight at half strength.;ПВО и ракеты=Air defence and missiles;Авиация=Aviation;Экономика=Economy;Государство=State;Купить=Buy;Есть=Owned;Армия=Army;Техника=Vehicles;Постройки=Buildings;Спецназ=Special forces;Снайперы=Snipers;Артиллерия=Artillery;РСЗО=Rocket artillery;Госпиталь=Hospital;БТР=APC;Вертолёт=Helicopter;Бомбардировщик=Bomber;ПВО=Air defence;Подводная лодка=Submarine;Авианосец=Aircraft carrier;Банк=Bank;Основа армии=Core of the army;Меньше потерь в бою=Fewer losses;Ударная сила, нужно топливо=Strike force, needs fuel;Нужно топливо=Needs fuel;Одна мощная атака=One strong attack;Корабль для десанта=Landing ship;Развитие страны=Development;+25% к доходу с торговли=+25% trade income;Убирает туман войны=Lifts fog of war;Топливо ещё на 6 машин=Fuel for 6 more vehicles;Ракетные удары=Missile strikes;Сила=Power;Оборона=Defence;корабль=ship;корабля=ships;Играю с телефона=I play on a phone;Играю с компьютера или планшета=I play on a computer or tablet;Поверните телефон горизонтально=Turn your phone sideways;Включить горизонтальный режим=Switch to landscape;Поверните телефон руками и включите автоповорот=Turn the phone yourself and enable auto-rotate;Сетевая игра=Online game;Создать комнату=Create room;Код комнаты=Room code;Войти по коду=Join by code;Начать игру=Start game;Один создаёт комнату и отправляет друзьям код.=One player creates a room and sends friends the code.;Создаю комнату…=Creating room…;Подключаюсь…=Connecting…;Игроки=Players;пока никого=nobody yet;Когда все выберут страны, начинайте.=Start when everyone has picked a country.;Ждём, пока создатель начнёт игру.=Waiting for the host to start.;Ждём остальных игроков…=Waiting for other players…;Эта страна занята, выберите другую=This country is taken, pick another;игрок=player;компьютер=computer;вы=you;Не удалось загрузить сетевой модуль.=Could not load the network module.;Нет соединения. Проверьте код и интернет. Внутри Claude сеть не работает: откройте игру на своём сайте.=No connection. Check the code and your internet. Networking does not work inside Claude: open the game on your own site.;Связь с создателем комнаты потеряна. Обновите страницу.=Lost connection to the host. Refresh the page.;Европа с границами=Europe with Borders;Стратегия от=A strategy by;захватывай города, строй армию и флот=capture cities, build an army and a navy;Обучение=Tutorial;Обучение=Tutorial;Зайти в игру=Play;Настройки=Settings;На весь экран=Full screen;Оконный режим=Windowed mode;Выйти из игры=Quit;Вернуться в меню=Back to menu;Назад=Back;Звуки войск и боя=Troop and battle sounds;Звук=Sound;Игра=Game;Клавиши=Keys;Устройство=Device;Музыка=Music;Кнопки=Buttons;Следующая мелодия=Next track;Компьютер=Computer;Телефон=Phone;Скорость боя=Battle speed;обычная=normal;быстрая=fast;Противники=Enemies;агрессивные=aggressive;спокойные=calm;обычные=normal;Новости=News;включены=on;выключены=off;Вы вышли из игры=You left the game;Теперь эту вкладку или карточку можно закрыть.=You can now close this tab.;За какую страну играть?=Which country will you play?;Загружаю список стран…=Loading countries…;Загружаю карту…=Loading map…;Карта не загрузилась. Проверьте интернет и обновите страницу.=The map did not load. Check your connection and refresh.;Карта:=Map:;Стрелка для:=Arrow for:;Все=All;Пехота=Infantry;пехота=infantry;Танки=Tanks;танки=tanks;Авиация=Aircraft;авиация=aircraft;Флот не пройдёт: враг держит=Fleet blocked: the enemy holds;Флот=Fleet;флот=fleet;Далее=Next;Закрыть окно=Close window;Закрыть=Close;Тяните карту левой кнопкой мыши, колёсико меняет масштаб.=Drag the map with the left button, use the wheel to zoom.;Построено заводов=Factories built;Завод=Factory;Укрепления=Fortifications;укрепления=fortifications;дроны-камикадзе=kamikaze drones;Дрон-камикадзе=Kamikaze drone;БПЛА=UAV;Радар=Radar;НПЗ (топливо)=Refinery (fuel);Ракетный полигон=Missile site;нефть=oil;газ=gas;уголь=coal;железо=iron;золото=gold;лес=timber;зерно=grain;соль=salt;рыба=fish;виноград=grapes;медь=copper;уран=uranium;Линия Мажино=Maginot Line;Линия Маннергейма=Mannerheim Line;Босфор=the Bosphorus;Датские проливы=the Danish straits;Гибралтар=Gibraltar;нет снабжения=no supply;укреплённая линия=fortified line;река=river;горы=mountains;зима=winter;пути врага перерезаны=enemy rails cut;Ход=Turn;страна захвачена=country captured;город взят=city taken;атака отбита=attack repelled;строит завод=builds a factory;Ваша страна пала.=Your country has fallen.;Вы взяли 65% победных очков. Победа!=You hold 65% of victory points. Victory!;Обход с фланга удался=Flanking succeeded;захвачена!=captured!;Магазин. Деньги=Shop. Money;Магазин=Shop;есть=owned;ваша земля=your land;Корабли=Ships;Ископаемые=Resource;Сила армии=Army strength;доход с торговли=trade income;Деньги=Money;доход=income;Ваших стран=Your countries;Армия и флот у них общие.=They share one army and fleet.;Отбить города: провести стрелку=Retake cities: draw an arrow;туман войны, нужен радар=fog of war, radar needed;сила=strength;ваша=yours;Условия боя=Battle conditions;Напасть: провести стрелку=Attack: draw an arrow;Зажмите левую кнопку на своей стране и тяните стрелку на цель.=Hold the left button on your country and drag to the target.;Разорвать союз=Break alliance;Заключить союз=Form alliance;Союз заключён!=Alliance formed!;заключили союз=formed an alliance;и=and;Вам отказали.=They refused.;Пакт действует до хода=Pact lasts until turn;Пакт о ненападении=Non-aggression pact;Пакт подписан.=Pact signed.;подписали пакт=signed a pact;Торговля до хода=Trade until turn;Торговать=Trade;за ход и больше=or more per turn;Торговля началась.=Trade started.;торгует со страной=trades with;Потребовать дань=Demand tribute;Получено денег=Money received;платит дань=pays tribute;Перерезать ж/д=Cut railway;перерезает пути=cuts the railways;Ракетный удар=Missile strike;ракетный удар=missile strike;Городов взято вами=Cities you hold;из=of;Стрелку ведите на нужный город.=Aim the arrow at a city.;Напасть нельзя: нет общей границы. Для десанта нужны корабли и близкий берег.=Cannot attack: no shared border. A landing needs ships and a nearby coast.;Атаки на этот ход закончились.=No attacks left this turn.;Идёт бой…=Battle in progress…;Бой окончен.=Battle over.;владелец=owner;Нажмите на любую страну на карте и начните за неё.=Click any country to play as it.;Играть за=Play as;Атак осталось=Attacks left;Топливо на=Fuel for;машин=vehicles;Зима=Winter;Лето=Summer;Новая игра=New game;Закончить ход=End turn;атак=attacks;Боевой марш=Battle march;Рыцарская атака=Knights' charge;Победа=Victory;Ля-ля-ля (весёлая песенка)=La-la-la (cheerful song);Вальс королей=Waltz of kings;Полька=Polka;Восточный караван=Eastern caravan;бит герой=bit hero;Тайная разведка=Secret recon;Морской поход=Sea voyage;Тихий лагерь=Quiet camp;Народный танец=Folk dance;Гимн=Anthem;Диско-штаб=Disco HQ;Грозная битва=Fierce battle;Здесь полный экран заблокирован. Откройте игру на её отдельной странице=Full screen is blocked here. Open the game on its own page;Это карта Европы. Тяните её левой кнопкой мыши, колёсиком или кнопками + и − меняйте масштаб.=This is the map of Europe. Drag it; zoom with the wheel or + and −.;Нажмите на свою страну: там видны войска, деньги и кнопка «Магазин».=Click your country to see troops, money and the Shop.;Нажмите на соседнюю страну и выберите «Торговать». Деньги придут после конца хода.=Click a neighbour and choose Trade. Money arrives after the turn ends.;Чтобы напасть, нажмите на соседа, выберите «Напасть» и протяните стрелку от своей страны к городу.=To attack, click a neighbour, choose Attack and drag an arrow from your country to a city.;Во время боя тяните стрелки от своих войск, чтобы направлять их.=During battle, drag arrows from your troops to steer them.;Кнопка «Закончить ход» внизу даёт новые атаки и доход. Для победы возьмите 65% победных очков ★. Удачи!=End turn gives new attacks and income. Take 65% of victory points ★ to win. Good luck!;Приблизить=Zoom in;Отдалить=Zoom out;Пробел=Space;нажмите клавишу…=press a key…;Сбросить назначение клавиш=Reset key bindings;Сюда напасть нельзя. Проведите стрелку на соседа.=You cannot attack there. Draw the arrow to a neighbour.;Россия=Russia;Германия=Germany;Франция=France;Британия=Britain;Италия=Italy;Турция=Turkey;Испания=Spain;Украина=Ukraine;Польша=Poland;Нидерланды=Netherlands;Бельгия=Belgium;Швеция=Sweden;Чехия=Czechia;Швейцария=Switzerland;Румыния=Romania;Норвегия=Norway;Финляндия=Finland;Португалия=Portugal;Австрия=Austria;Венгрия=Hungary;Сербия=Serbia;Беларусь=Belarus;Дания=Denmark;Греция=Greece;Ирландия=Ireland;Болгария=Bulgaria;Хорватия=Croatia;Словения=Slovenia;Словакия=Slovakia;Литва=Lithuania;Босния=Bosnia;Исландия=Iceland;Эстония=Estonia;Латвия=Latvia;Молдова=Moldova;Албания=Albania;С.Македония=N. Macedonia;Черногория=Montenegro;Косово=Kosovo;Люксембург=Luxembourg;Лихтенштейн=Liechtenstein;Андорра=Andorra;Монако=Monaco;Сан-Марино=San Marino;Ватикан=Vatican;Мальта=Malta;Кипр=Cyprus;Москва=Moscow;Санкт-Петербург=Saint Petersburg;Киев=Kyiv;Варшава=Warsaw;Париж=Paris;Лондон=London;Рим=Rome;Вена=Vienna;Прага=Prague;Афины=Athens;Лиссабон=Lisbon;Брюссель=Brussels;Копенгаген=Copenhagen`;
+const PAIRS=EN.split(';').map(x=>x.split('=')).sort((a,b)=>b[0].length-a[0].length).map(([r,e])=>[new RegExp('(?<![А-Яа-яЁё])'+r.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(?![А-Яа-яЁё])','g'),e]);
+const LAT='a b v g d e zh z i y k l m n o p r s t u f kh ts ch sh shch _ y _ e yu ya'.split(' ');
+const translit=t=>t.replace(/[а-яё]/gi,c=>{const l=c.toLowerCase(),i=l==='ё'?5:l.charCodeAt()-1072,v=LAT[i]==='_'?'':LAT[i]||'';return c===l?v:v.charAt(0).toUpperCase()+v.slice(1)});
+function toEn(t){for(const[r,e]of PAIRS)t=t.replace(r,e);return translit(t)}
+const ORIG=new WeakMap();
+function walk(n){
+  if(n.nodeType===3){const en=SET.lang==='en';
+    if(n.parentNode&&n.parentNode.closest&&n.parentNode.closest('[data-raw],script,style'))return;
+    if(en&&/[а-яё]/i.test(n.data)){ORIG.set(n,n.data);n.data=toEn(n.data)}
+    else if(!en&&ORIG.has(n)&&!/[а-яё]/i.test(n.data)){n.data=ORIG.get(n);ORIG.delete(n)}}
+  else for(const c of n.childNodes||[])walk(c);
+}
+function language(l){SET.lang=l;save();for(const x of['ru','en'])$('l-'+x).textContent=(SET.lang===x?'✅ ':'')+(x==='ru'?'Русский':'English');walk(document.body)}
+if(window.MutationObserver){
+  new MutationObserver(list=>{if(SET.lang==='en')for(const m of list){if(m.type==='characterData')walk(m.target);else m.addedNodes.forEach(walk)}}).observe(document.body,{childList:true,subtree:true,characterData:true});
+  $('l-ru').onclick=()=>language('ru');$('l-en').onclick=()=>language('en');language(SET.lang||'ru');
+}
+</script>
+</body>
+</html>
